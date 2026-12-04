@@ -1,3 +1,4 @@
+import { httpServerHandler } from "cloudflare:node";
 import express from "express";
 import userRouter from "./router/user";
 import zapRouter from "./router/zap";
@@ -5,15 +6,29 @@ import triggerRouter from "./router/trigger";
 import actionRouter from "./router/action";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import { createPrismaClient, runWithPrisma } from "./db";
 
 const app = express();
 
+const allowedOrigins = (process.env.CORS_ORIGINS ?? "http://localhost:3000,https://trigr.vercel.app")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+
 app.use(express.json());
 app.use(cors({
-  origin: ["http://localhost:3000", "https://trigr.vercel.app"],
+  origin: allowedOrigins,
   credentials: true,
 }));
 app.use(cookieParser());
+
+app.use((req, res, next) => {
+  const client = createPrismaClient();
+  res.on("close", () => {
+    client.$disconnect().catch(() => {});
+  });
+  runWithPrisma(client, next);
+});
 
 app.get("/", (req, res) => {
   res.send({
@@ -31,8 +46,8 @@ app.use((err: any, req: any, res: any, next: any) => {
   res.status(500).send({ error: "Something went wrong in the server!" });
 });
 
-const PORT = Number(process.env.PORT) || 8000;
+const PORT = 8000;
 
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
+app.listen(PORT);
+
+export default httpServerHandler({ port: PORT });

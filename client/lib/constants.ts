@@ -1,4 +1,4 @@
-export const SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:8000"
+export const SERVER_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
 export const HOOKS_URL = process.env.NEXT_PUBLIC_HOOKS_URL || "http://localhost:8002"
 
 export const APP_NAME = "Trigr"

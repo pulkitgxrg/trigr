@@ -1,6 +1,6 @@
 import { RequestHandler } from "express";
 import prisma from "../db";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { signupSchema, loginSchema, AuthenticatedRequest } from "../types";
 import { JWT_SECRET } from "../config";

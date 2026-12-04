@@ -1,0 +1,71 @@
+import { IconCurrencySolana, IconMail, IconWebhook } from "@tabler/icons-react"
+import { APP_NAME, TINT } from "./constants"
+
+export const NAV_LINKS = [
+  { href: "#how", label: "How it works" },
+  { href: "#builder", label: "Builder" },
+  { href: "#integrations", label: "Integrations" },
+] as const
+
+export const STACK = ["Next.js", "Express", "PostgreSQL", "Prisma", "Kafka", "Solana"] as const
+
+export const HUB_INPUTS = [
+  { y: 70, title: "Webhook received", sub: "POST /hooks/catch", active: true },
+  { y: 180, title: "Payload stored", sub: "Run + outbox row", active: false },
+  { y: 290, title: "Queued on Kafka", sub: "On a Kafka topic", active: false },
+] as const
+
+export const HUB_OUTPUTS = [
+  { y: 70, title: "Send email", sub: "To any address", active: true },
+  { y: 180, title: "Send SOL", sub: "Signed on Solana", active: true },
+  { y: 290, title: "Next action", sub: "Runs after the last", active: false },
+] as const
+
+export const MOBILE_FLOW = ["Webhook received", `${APP_NAME} queues the run`, "Send email", "Send SOL"] as const
+
+export const HOW_IT_WORKS = [
+  {
+    kicker: "01 / Catch",
+    title: "A webhook arrives",
+    body: "Each workflow gets its own URL. The hooks service records the run and its payload in one transaction, so a run is never half-recorded between services.",
+  },
+  {
+    kicker: "02 / Queue",
+    title: "The run is queued",
+    body: "The processor moves new runs from the outbox table onto Kafka. Delivery is decoupled from the request that triggered it.",
+  },
+  {
+    kicker: "03 / Execute",
+    title: "Actions run in order",
+    body: "The worker runs one step at a time - send the email, then send the SOL - and only moves on once a step succeeds.",
+  },
+  {
+    kicker: "04 / Template",
+    title: "Payload fields flow through",
+    body: "Write {comment.email} or {amount} in a step and the worker fills it from the webhook body at run time.",
+  },
+] as const
+
+export const INTEGRATIONS = [
+  { icon: IconWebhook, name: "Webhooks", role: "Trigger", body: "Start a workflow from any service that can send a POST request.", bg: TINT.rose.bg },
+  { icon: IconMail, name: "Email", role: "Action", body: "Send a message to any address, with fields from the payload.", bg: TINT.sky.bg },
+  { icon: IconCurrencySolana, name: "Solana", role: "Action", body: "Transfer SOL to a wallet when the event fires.", bg: TINT.lavender.bg },
+] as const
+
+export const HERO_STEPS = [
+  { icon: IconWebhook, bg: TINT.rose.bg, label: "Caught", done: true },
+  { icon: IconMail, bg: TINT.sky.bg, label: "Emailed", done: true },
+  { icon: IconCurrencySolana, bg: TINT.lavender.bg, label: "Paying out", done: false },
+] as const
+
+export const BUILDER_NODES = [
+  { icon: IconWebhook, x: 120, y: 110, title: "Webhook", sub: "Trigger", bg: TINT.rose.bg, selected: false },
+  { icon: IconMail, x: 342, y: 190, title: "Send Email", sub: "Send an email", bg: "", selected: true },
+  { icon: IconCurrencySolana, x: 562, y: 110, title: "Send Sol", sub: "Transfer SOL", bg: TINT.lavender.bg, selected: false },
+] as const
+
+export const AUTH_PANEL_STEPS = [
+  { icon: IconWebhook, title: "Webhook received", sub: "POST /hooks/catch", done: true },
+  { icon: IconMail, title: "Send email", sub: "To {customer.email}", done: true },
+  { icon: IconCurrencySolana, title: "Send SOL", sub: "0.5 SOL to wallet", done: false },
+] as const

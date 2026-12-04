@@ -3,7 +3,7 @@ import jwt, { JwtPayload } from "jsonwebtoken";
 import { JWT_SECRET } from "./config";
 
 export const authMiddleware: RequestHandler = (req, res, next) => {
-    const publicRoutes = ['/api/v1/user/signup', '/api/v1/user/login', '/api/v1/trigger/available', '/api/v1/actions/available'];
+    const publicRoutes = ['/api/user/signup', '/api/user/login', '/api/trigger/available', '/api/actions/available'];
     if (publicRoutes.includes(req.path)) {
         return next();
     }

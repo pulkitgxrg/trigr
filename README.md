@@ -1,4 +1,4 @@
-# Marcobridge
+# Trigr
 
 ![LICENSE](https://img.shields.io/badge/LICENSE-MIT-blue)
 

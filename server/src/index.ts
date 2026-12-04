@@ -17,14 +17,14 @@ app.use(cookieParser());
 
 app.get("/", (req, res) => {
   res.send({
-    message: "Hi There! Welcome to Marcobridge",
+    message: "Hi There! Welcome to Trigr",
   });
 });
 
-app.use("/api/v1/user", userRouter);
-app.use("/api/v1/zap", zapRouter);
-app.use("/api/v1/trigger", triggerRouter);
-app.use("/api/v1/action", actionRouter);
+app.use("/api/user", userRouter);
+app.use("/api/zap", zapRouter);
+app.use("/api/trigger", triggerRouter);
+app.use("/api/action", actionRouter);
 
 app.use((err: any, req: any, res: any, next: any) => {
   console.error(err.stack);

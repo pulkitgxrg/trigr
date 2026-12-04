@@ -1,0 +1,35 @@
+export type StepType = "trigger" | "action"
+
+export interface Point {
+  x: number
+  y: number
+}
+
+export interface AvailableApp {
+  id: string
+  name: string
+  image: string
+}
+
+export interface WorkflowStep {
+  id: string
+  type: StepType
+  app: AvailableApp
+  position: Point
+  metadata: Record<string, string>
+}
+
+export interface StepField {
+  key: string
+  label: string
+  type: "text" | "email" | "number" | "textarea"
+  placeholder: string
+}
+
+export interface Zap {
+  id: string
+  name?: string
+  userId: number
+  trigger?: { id: string; type?: AvailableApp } | null
+  actions: { id: string; sortingOrder?: number; type?: AvailableApp }[]
+}

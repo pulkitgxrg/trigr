@@ -35,3 +35,7 @@ yarn-error.log*
 *.pem
 
 generated
+
+skills-lock.json
+.agents/skills/*
+.claude/skills/*

@@ -19,9 +19,9 @@ export async function sendEmail(to: string, body: string): Promise<void> {
 
     await transport.sendMail({
       from: "project.pulkitgarg@gmail.com",
-      sender: "Macrobridge",
+      sender: "Trigr",
       to,
-      subject: "Your Macrobridge Zap has been executed",
+      subject: "Your Trigr workflow has run",
       text: body,
     });
 

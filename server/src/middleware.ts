@@ -8,8 +8,9 @@ export const authMiddleware: RequestHandler = (req, res, next) => {
         return next();
     }
 
-    const { token } = req.cookies;
-    console.log("token, " + token);
+    const header = req.headers.authorization;
+    const bearer = header?.startsWith("Bearer ") ? header.slice(7).trim() : undefined;
+    const token = bearer || req.cookies?.token || req.cookies?.Authorization;
     if (!token) {
         res.status(401).json({ message: "Unauthorized" });
         return;

@@ -4,6 +4,7 @@ import axios from "axios"
 import { useCallback, useEffect, useState } from "react"
 import { API, SERVER_URL } from "@/lib/constants"
 import { deleteWorkflow } from "@/lib/workflows"
+import { authHeaders } from "@/lib/auth"
 import type { Zap } from "@/lib/types"
 
 export function useZaps() {
@@ -15,7 +16,7 @@ export function useZaps() {
     setLoading(true)
     setError(null)
     axios
-      .get(`${SERVER_URL}${API.zaps}`, { withCredentials: true })
+      .get(`${SERVER_URL}${API.zaps}`, { headers: authHeaders(), withCredentials: true })
       .then((res) => setZaps(res.data.zaps || []))
       .catch((err) => {
         setZaps([])

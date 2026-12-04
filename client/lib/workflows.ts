@@ -1,5 +1,6 @@
 import axios from "axios";
 import { API, SERVER_URL } from "./constants";
+import { authHeaders } from "./auth";
 import { autoPosition } from "./editor";
 import { zapTitle } from "./zaps";
 import type { WorkflowStep, Zap } from "./types";
@@ -37,7 +38,7 @@ export async function saveWorkflow(
     })),
   };
   const config = {
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     withCredentials: true,
   };
   try {
@@ -57,6 +58,7 @@ export async function loadWorkflow(
 > {
   try {
     const res = await axios.get(`${SERVER_URL}${API.zaps}/${workflowId}`, {
+      headers: authHeaders(),
       withCredentials: true,
     });
     const zap = res.data.zap as Zap | null;
@@ -98,7 +100,7 @@ export async function loadWorkflow(
 
 export async function deleteWorkflow(workflowId: string) {
   try {
-    await axios.delete(`${SERVER_URL}${API.zaps}/${workflowId}`, { withCredentials: true })
+    await axios.delete(`${SERVER_URL}${API.zaps}/${workflowId}`, { headers: authHeaders(), withCredentials: true })
     return null
   } catch (err) {
     return errorMessage(err, "Couldn't delete the workflow.")

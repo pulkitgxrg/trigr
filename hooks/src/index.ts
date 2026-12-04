@@ -10,16 +10,16 @@ const webhookHandler: RequestHandler = async (req, res) => {
     const body = req.body;
 
     await prisma.$transaction(async (tx) => {
-      const run = await tx.zapRun.create({
+      const run = await tx.workflowRun.create({
         data: {
-          zapId,
+          workflowId: zapId,
           metadata: body,
         },
       });
 
-      await tx.zapRunOutbox.create({
+      await tx.workflowRunOutbox.create({
         data: {
-          zapRunId: run.id,
+          workflowRunId: run.id,
         },
       });
     });

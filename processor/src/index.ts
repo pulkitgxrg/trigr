@@ -13,7 +13,7 @@ async function main() {
   await producer.connect();
 
   while(1) {
-      const pendingRows = await prisma.zapRunOutbox.findMany({
+      const pendingRows = await prisma.workflowRunOutbox.findMany({
           where :{},
           take: 10
       })
@@ -23,12 +23,12 @@ async function main() {
           topic: TOPIC_NAME,
           messages: pendingRows.map(r => {
               return {
-                  value: JSON.stringify({ zapRunId: r.zapRunId, stage: 0 })
+                  value: JSON.stringify({ workflowRunId: r.workflowRunId, stage: 0 })
               }
           })
       })  
 
-      await prisma.zapRunOutbox.deleteMany({
+      await prisma.workflowRunOutbox.deleteMany({
           where: {
               id: {
                   in: pendingRows.map(x => x.id)

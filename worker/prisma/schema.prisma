@@ -19,32 +19,32 @@ model User {
   name     String
   email    String
   password String
-  zaps     Zap[]
+  workflows Workflow[]
 }
 
-model Zap {
+model Workflow {
   id        String   @id @default(uuid())
   triggerId String
   userId    Int
   trigger   Trigger?
   actions   Action[]
-  zapRuns   ZapRun[]
+  runs      WorkflowRun[]
   user      User     @relation(fields: [userId], references: [id])
 }
 
 model Trigger {
   id        String           @id @default(uuid())
-  zapId     String           @unique
+  workflowId String          @unique
   triggerId String
   metadata  Json             @default("{}")
   type      AvailableTrigger @relation(fields: [triggerId], references: [id])
-  zap       Zap              @relation(fields: [zapId], references: [id])
+  workflow  Workflow         @relation(fields: [workflowId], references: [id])
 }
 
 model Action {
   id           String          @id @default(uuid())
-  zapId        String
-  zap          Zap             @relation(fields: [zapId], references: [id])
+  workflowId   String
+  workflow     Workflow        @relation(fields: [workflowId], references: [id])
   actionId     String
   metadata     Json            @default("{}")
   type         AvailableAction @relation(fields: [actionId], references: [id])
@@ -65,16 +65,16 @@ model AvailableTrigger {
   triggers Trigger[]
 }
 
-model ZapRun {
-  id           String        @id @default(uuid())
-  zapId        String
-  metadata     Json
-  zap          Zap           @relation(fields: [zapId], references: [id])
-  zapRunOutbox ZapRunOutbox?
+model WorkflowRun {
+  id         String             @id @default(uuid())
+  workflowId String
+  metadata   Json
+  workflow   Workflow           @relation(fields: [workflowId], references: [id])
+  outbox     WorkflowRunOutbox?
 }
 
-model ZapRunOutbox {
-  id       String @id @default(uuid())
-  zapRunId String @unique
-  zapRun   ZapRun @relation(fields: [zapRunId], references: [id])
+model WorkflowRunOutbox {
+  id            String      @id @default(uuid())
+  workflowRunId String      @unique
+  workflowRun   WorkflowRun @relation(fields: [workflowRunId], references: [id])
 }

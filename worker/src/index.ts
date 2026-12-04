@@ -53,23 +53,23 @@ async function main() {
         return;
       }
 
-      const zapRunId = parsedValue.zapRunId;
+      const workflowRunId = parsedValue.workflowRunId;
       const stage = parsedValue.stage;
 
-      if (!zapRunId || typeof stage !== "number") {
-        console.warn("Missing zapRunId or stage!");
+      if (!workflowRunId || typeof stage !== "number") {
+        console.warn("Missing workflowRunId or stage!");
         await consumer.commitOffsets([
           { topic, partition, offset: message.offset },
         ]);
         return;
       }
 
-      const zapRun = await prisma.zapRun.findUnique({
+      const workflowRun = await prisma.workflowRun.findUnique({
         where: {
-          id: zapRunId,
+          id: workflowRunId,
         },
         include: {
-          zap: {
+          workflow: {
             include: {
               actions: { include: { type: true } },
             },
@@ -77,15 +77,15 @@ async function main() {
         },
       });
 
-      if (!zapRun?.zap?.actions) {
-        console.warn(`No zap or actions found for zapRunId ${zapRunId}`);
+      if (!workflowRun?.workflow?.actions) {
+        console.warn(`No workflow or actions found for workflowRunId ${workflowRunId}`);
         await consumer.commitOffsets([
           { topic, partition, offset: message.offset },
         ]);
         return;
       }
 
-      const currentAction = zapRun.zap.actions.find(
+      const currentAction = workflowRun.workflow.actions.find(
         (x) => x.sortingOrder === stage
       );
       if (!currentAction) {
@@ -96,7 +96,7 @@ async function main() {
         return;
       }
 
-      const zapRunMetadata = zapRun.metadata;
+      const runMetadata = workflowRun.metadata;
 
       console.log("Action type: ", currentAction.type.name);
 
@@ -105,11 +105,11 @@ async function main() {
           console.log("working");
           const body = parse(
             (currentAction.metadata as JsonObject)?.body as string,
-            zapRunMetadata
+            runMetadata
           );
           const to = parse(
             (currentAction.metadata as JsonObject)?.email as string,
-            zapRunMetadata
+            runMetadata
           );
           if (!to || !body) throw new Error("Invalid email action fields");
 
@@ -119,11 +119,11 @@ async function main() {
         if (currentAction.type.name === "SendSol") {
           const amount = parse(
             (currentAction.metadata as JsonObject)?.amount as string,
-            zapRunMetadata
+            runMetadata
           );
           const to = parse(
             (currentAction.metadata as JsonObject)?.to as string,
-            zapRunMetadata
+            runMetadata
           );
           if (!to || !amount) throw new Error("Invalid solana action fields");
 
@@ -139,14 +139,14 @@ async function main() {
 
       await new Promise((r) => setTimeout(r, 500));
 
-      const lastStage = (zapRun.zap.actions.length || 1) - 1;
+      const lastStage = (workflowRun.workflow.actions.length || 1) - 1;
       if (stage < lastStage) {
         await producer.send({
           topic,
           messages: [
             {
               value: JSON.stringify({
-                zapRunId,
+                workflowRunId,
                 stage: stage + 1,
               }),
             },

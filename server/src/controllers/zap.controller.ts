@@ -48,7 +48,7 @@ export const createZapHandler: RequestHandler = async (req, res) => {
     }
 
     const zapId = await prisma.$transaction(async (tx) => {
-      const zap = await tx.zap.create({
+      const zap = await tx.workflow.create({
         data: {
           userId: userId,
           triggerId: "",
@@ -65,11 +65,11 @@ export const createZapHandler: RequestHandler = async (req, res) => {
       const triggerInstance = await tx.trigger.create({
         data: {
           triggerId: parsedData.data.availableTriggerId,
-          zapId: zap.id,
+          workflowId: zap.id,
         },
       });
 
-      await tx.zap.update({
+      await tx.workflow.update({
         where: {
           id: zap.id,
         },
@@ -100,7 +100,7 @@ export const getZapsHandler: RequestHandler = async (req, res) => {
     return;
   }
 
-  const zaps = await prisma.zap.findMany({
+  const zaps = await prisma.workflow.findMany({
     where: {
       userId: userId,
     },
@@ -132,7 +132,7 @@ export const getZapHandler: RequestHandler = async (req, res) => {
 
   const { zapId } = req.params as { zapId: string };
 
-  const zap = await prisma.zap.findFirst({
+  const zap = await prisma.workflow.findFirst({
     where: {
       id: zapId,
       userId: userId,

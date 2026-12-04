@@ -11,7 +11,7 @@ RUN npm run build
 
 EXPOSE 8002
 
-ENV DATABASE_URL=postgresql://postgres:postgres@postgres:5432/macrobridge
+ENV DATABASE_URL=postgresql://postgres:postgres@postgres:5432/trigr
 ENV JWT_SECRET=my_jwt_secret
 
 CMD ["npm", "run", "start"]

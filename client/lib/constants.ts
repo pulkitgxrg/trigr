@@ -3,7 +3,7 @@ export const HOOKS_URL = process.env.NEXT_PUBLIC_HOOKS_URL || "http://localhost:
 
 export const APP_NAME = "Trigr"
 
-export const GITHUB_URL = "https://github.com/pulkitgxrg/macrobridge"
+export const GITHUB_URL = "https://github.com/pulkitgxrg/trigr"
 export const LICENSE_URL = `${GITHUB_URL}/blob/main/LICENSE`
 
 export const API = {

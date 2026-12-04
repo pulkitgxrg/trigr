@@ -1,5 +1,6 @@
 import React from 'react'
-import { Workflow, Github, Linkedin, Twitter } from 'lucide-react'
+import { Workflow } from 'lucide-react'
+import { IconBrandGithub, IconBrandLinkedin, IconBrandX } from '@tabler/icons-react'
 import Link from 'next/link'
 
 export default function Footer() {
@@ -125,7 +126,7 @@ export default function Footer() {
             className="flex items-center space-x-2 text-gray-400 hover:text-[#F97315] transition-colors text-sm"
             aria-label="GitHub"
           >
-            <Github className="h-4 w-4" />
+            <IconBrandGithub className="h-4 w-4" />
             <span>GitHub</span>
           </Link>
           <Link
@@ -135,7 +136,7 @@ export default function Footer() {
             className="flex items-center space-x-2 text-gray-400 hover:text-[#F97315] transition-colors text-sm"
             aria-label="LinkedIn"
           >
-            <Linkedin className="h-4 w-4" />
+            <IconBrandLinkedin className="h-4 w-4" />
             <span>LinkedIn</span>
           </Link>
           <Link
@@ -145,7 +146,7 @@ export default function Footer() {
             className="flex items-center space-x-2 text-gray-400 hover:text-[#F97315] transition-colors text-sm"
             aria-label="X"
           >
-            <Twitter className="h-4 w-4" />
+            <IconBrandX className="h-4 w-4" />
             <span>X</span>
           </Link>
         </div>

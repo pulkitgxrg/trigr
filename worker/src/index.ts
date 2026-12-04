@@ -2,12 +2,14 @@ require("dotenv").config();
 
 import prisma from "./utils/db";
 import { Kafka } from "kafkajs";
-import { JsonObject } from "../generated/prisma/runtime/library";
+import { Prisma } from "./generated/prisma/client";
 import { parse } from "./parser";
 
 import { TOPIC_NAME } from "./constants";
 import { sendEmail } from "./email";
 import { sendSol } from "./solana";
+
+type JsonObject = Prisma.JsonObject;
 
 const kafka = new Kafka({
   clientId: "outbox-processor",

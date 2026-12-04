@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "tsc -b && node ./dist/index.js",
+    "build": "prisma generate && tsc -b",
+    "start": "npm run build && node dist/index.js",
     "dev": "tsc --watch & node dist/index.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
@@ -16,8 +17,17 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "@prisma/client": "^6.10.1",
-    "kafkajs": "^2.2.4",
-    "prisma": "^6.10.1"
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^18.0.10",
+    "kafkajs": "^2.2.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "prisma": "^7.10.1",
+    "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "effect": "3.22.6"
   }
 }

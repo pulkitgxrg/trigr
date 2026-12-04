@@ -130,7 +130,7 @@ export const getZapHandler: RequestHandler = async (req, res) => {
     return;
   }
 
-  const zapId = req.params.zapId;
+  const { zapId } = req.params as { zapId: string };
 
   const zap = await prisma.zap.findFirst({
     where: {

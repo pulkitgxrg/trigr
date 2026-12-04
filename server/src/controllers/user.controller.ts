@@ -13,7 +13,7 @@ export const signupHandler: RequestHandler = async (req, res) => {
     if (!parsedData.success) {
       res.status(411).json({
         message: "Invalid data",
-        errors: parsedData.error.errors,
+        errors: parsedData.error.issues,
       });
       return;
     }

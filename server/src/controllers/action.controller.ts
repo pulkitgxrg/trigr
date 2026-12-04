@@ -14,7 +14,7 @@ export const getAvailableAction: RequestHandler = async (req, res) => {
 
 export const getActionById: RequestHandler = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { id } = req.params as { id: string };
     const action = await prisma.availableAction.findUnique({
       where: { id },
     });
@@ -52,7 +52,7 @@ export const createAction: RequestHandler = async (req, res) => {
 
 export const updateAction: RequestHandler = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { id } = req.params as { id: string };
     const { name, image } = req.body;
     const existingAction = await prisma.availableAction.findUnique({
       where: { id },
@@ -78,7 +78,7 @@ export const updateAction: RequestHandler = async (req, res) => {
 
 export const deleteAction: RequestHandler = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { id } = req.params as { id: string };
     const existingAction = await prisma.availableAction.findUnique({
       where: { id },
     });

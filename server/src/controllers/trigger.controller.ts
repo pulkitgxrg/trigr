@@ -14,7 +14,7 @@ export const getAvailableTrigger: RequestHandler = async (req, res) => {
 
 export const getTriggerById: RequestHandler = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { id } = req.params as { id: string };
     const trigger = await prisma.availableTrigger.findUnique({
       where: { id },
     });
@@ -58,7 +58,7 @@ export const createTrigger: RequestHandler = async (req, res) => {
 
 export const updateTrigger: RequestHandler = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { id } = req.params as { id: string };
     const { name, image } = req.body;
 
     const existingTrigger = await prisma.availableTrigger.findUnique({
@@ -88,7 +88,7 @@ export const updateTrigger: RequestHandler = async (req, res) => {
 
 export const deleteTrigger: RequestHandler = async (req, res) => {
   try {
-    const { id } = req.params;
+    const { id } = req.params as { id: string };
 
     const existingTrigger = await prisma.availableTrigger.findUnique({
       where: { id },

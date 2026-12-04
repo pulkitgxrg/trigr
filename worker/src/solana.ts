@@ -20,12 +20,17 @@ export async function sendSol(to: string, amount: string) {
     if (!privateKeyBase58) throw new Error("Missing SOL_PRIVATE_KEY");
 
     const privateKey = base58.decode(privateKeyBase58);
-    const keypair = Keypair.fromSecretKey(Uint8Array.from(privateKey));
+    const keypair = await Keypair.fromSecretKey(Uint8Array.from(privateKey));
     const fromPubkey = keypair.publicKey;
     const toPubkey = new PublicKey(to);
 
-    const lamports = parseFloat(amount) * LAMPORTS_PER_SOL;
-    const balanceBefore = await connection.getBalance(fromPubkey);
+    const sol = parseFloat(amount);
+    if (!Number.isFinite(sol) || sol <= 0) {
+      throw new Error(`Invalid SOL amount: ${amount}`);
+    }
+
+    const lamports = BigInt(Math.round(sol * LAMPORTS_PER_SOL));
+    const balanceBefore = BigInt(await connection.getBalance(fromPubkey));
 
     if (balanceBefore < lamports) {
       throw new Error("Insufficient SOL in sender's wallet");

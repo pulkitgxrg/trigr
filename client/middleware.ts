@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 export function middleware(request: NextRequest) {
-  if (request.nextUrl.pathname.startsWith('/dashboard')) {
+  const { pathname } = request.nextUrl;
+  if (['/dashboard', '/workflows'].some((p) => pathname.startsWith(p))) {
     const token = request.cookies.get('token');
     if (!token) {
       return NextResponse.redirect(new URL('/login', request.url));
@@ -11,5 +12,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*'],
+  matcher: ['/dashboard/:path*', '/workflows/:path*'],
 };

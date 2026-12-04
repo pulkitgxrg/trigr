@@ -30,6 +30,6 @@ export interface Zap {
   id: string
   name?: string
   userId: number
-  trigger?: { id: string; type?: AvailableApp } | null
-  actions: { id: string; sortingOrder?: number; type?: AvailableApp }[]
+  trigger?: { id: string; metadata?: Record<string, string>; type?: AvailableApp } | null
+  actions: { id: string; sortingOrder?: number; metadata?: Record<string, string>; type?: AvailableApp }[]
 }

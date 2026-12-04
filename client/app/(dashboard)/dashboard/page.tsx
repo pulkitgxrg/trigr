@@ -16,7 +16,7 @@ const TOAST_STYLE = { borderRadius: 999, fontSize: 13, background: "#0a0a0a", co
 const ICON = "h-[18px] w-[18px]"
 
 export default function DashboardPage() {
-  const { zaps, loading, error, reload } = useZaps()
+  const { zaps, loading, error, reload, remove } = useZaps()
   const [query, setQuery] = useState("")
 
   const filtered = useMemo(() => zaps.filter((z) => matchesQuery(z, query)), [zaps, query])
@@ -47,7 +47,7 @@ export default function DashboardPage() {
         <div className="mx-auto max-w-6xl">
           <DashboardHeader query={query} onQueryChange={setQuery} onLogout={logout} />
           <StatsRow stats={stats} loading={loading} />
-          <WorkflowList zaps={zaps} filtered={filtered} query={query} loading={loading} error={error} onReload={reload} />
+          <WorkflowList zaps={zaps} filtered={filtered} query={query} loading={loading} error={error} onReload={reload} onDelete={remove} />
         </div>
       </main>
     </div>

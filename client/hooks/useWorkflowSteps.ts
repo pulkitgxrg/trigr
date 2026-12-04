@@ -44,6 +44,11 @@ export function useWorkflowSteps() {
     })
   }, [])
 
+  const replaceAll = useCallback((next: WorkflowStep[]) => {
+    setSteps(next)
+    setSelectedId(null)
+  }, [])
+
   const clear = useCallback(() => {
     setSteps([])
     setSelectedId(null)
@@ -68,5 +73,6 @@ export function useWorkflowSteps() {
     updateMeta,
     arrange,
     clear,
+    replaceAll,
   }
 }

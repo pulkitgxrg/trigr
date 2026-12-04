@@ -23,6 +23,7 @@ export const ROUTES = {
   signup: "/signup",
   dashboard: "/dashboard",
   createWorkflow: "/create-workflow",
+  editWorkflow: (id: string) => `/workflows/${id}/edit`,
 } as const
 
 export const COLORS = {

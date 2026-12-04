@@ -1,6 +1,7 @@
 import { Loader2, Send } from "lucide-react"
 
-export function PublishLabel({ saving }: { saving: boolean }) {
+export function PublishLabel({ saving, editing = false }: { saving: boolean; editing?: boolean }) {
+  if (editing) return <>{saving ? "Saving…" : "Save changes"}</>
   return <>{saving ? "Publishing…" : "Publish workflow"}</>
 }
 
@@ -10,10 +11,12 @@ export function PublishIcon({ saving }: { saving: boolean }) {
 
 export default function PublishPill({
   saving,
+  editing = false,
   error,
   onPublish,
 }: {
   saving: boolean
+  editing?: boolean
   error: string | null
   onPublish: () => void
 }) {
@@ -33,7 +36,7 @@ export default function PublishPill({
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-950 text-white">
           <PublishIcon saving={saving} />
         </span>
-        <PublishLabel saving={saving} />
+        <PublishLabel saving={saving} editing={editing} />
       </button>
     </div>
   )

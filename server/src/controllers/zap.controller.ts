@@ -154,3 +154,131 @@ export const getZapHandler: RequestHandler = async (req, res) => {
   res.status(200).json({ zap });
   return;
 };
+
+export const updateZapHandler: RequestHandler = async (req, res) => {
+  // @ts-ignore
+  const userId = req.id;
+  if (!userId) {
+    res.status(401).json({ error: "Invalid user ID" });
+    return;
+  }
+
+  const { zapId } = req.params as { zapId: string };
+  const parsedData = zapCreateSchema.safeParse(req.body);
+
+  if (!parsedData.success) {
+    res.status(411).json({
+      message: "Incorrect inputs",
+    });
+    return;
+  }
+
+  try {
+    const existing = await prisma.workflow.findFirst({
+      where: { id: zapId, userId },
+    });
+
+    if (!existing) {
+      res.status(404).json({ error: "Workflow not found" });
+      return;
+    }
+
+    const trigger = await prisma.availableTrigger.findUnique({
+      where: { id: parsedData.data.availableTriggerId },
+    });
+
+    if (!trigger) {
+      res.status(400).json({ error: "Trigger not found" });
+      return;
+    }
+
+    const actionIds = [...new Set(parsedData.data.actions.map((action) => action.availableActionId))];
+    const existingActions = await prisma.availableAction.findMany({
+      where: { id: { in: actionIds } },
+    });
+
+    if (existingActions.length !== actionIds.length) {
+      const foundIds = existingActions.map((action) => action.id);
+      const missingIds = actionIds.filter((id) => !foundIds.includes(id));
+      res.status(400).json({
+        error: `Actions not found: ${missingIds.join(", ")}`,
+      });
+      return;
+    }
+
+    await prisma.$transaction(async (tx) => {
+      const triggerInstance = await tx.trigger.upsert({
+        where: { workflowId: zapId },
+        update: {
+          triggerId: parsedData.data.availableTriggerId,
+          metadata: parsedData.data.triggerMetadata ?? {},
+        },
+        create: {
+          workflowId: zapId,
+          triggerId: parsedData.data.availableTriggerId,
+          metadata: parsedData.data.triggerMetadata ?? {},
+        },
+      });
+
+      await tx.action.deleteMany({ where: { workflowId: zapId } });
+
+      await tx.workflow.update({
+        where: { id: zapId },
+        data: {
+          triggerId: triggerInstance.id,
+          actions: {
+            create: parsedData.data.actions.map((x, index) => ({
+              actionId: x.availableActionId,
+              sortingOrder: index,
+              metadata: x.actionMetadata ?? {},
+            })),
+          },
+        },
+      });
+    });
+
+    res.status(200).json({ zapId });
+    return;
+  } catch (error: any) {
+    console.error("Error updating zap:", error);
+    res.status(500).json({ error: error.message });
+    return;
+  }
+};
+
+export const deleteZapHandler: RequestHandler = async (req, res) => {
+  // @ts-ignore
+  const userId = req.id;
+  if (!userId) {
+    res.status(401).json({ error: "Invalid user ID" });
+    return;
+  }
+
+  const { zapId } = req.params as { zapId: string };
+
+  try {
+    const existing = await prisma.workflow.findFirst({
+      where: { id: zapId, userId },
+    });
+
+    if (!existing) {
+      res.status(404).json({ error: "Workflow not found" });
+      return;
+    }
+
+    await prisma.$transaction([
+      prisma.workflowRunOutbox.deleteMany({ where: { workflowRun: { workflowId: zapId } } }),
+      prisma.workflowRun.deleteMany({ where: { workflowId: zapId } }),
+      prisma.action.deleteMany({ where: { workflowId: zapId } }),
+      prisma.trigger.deleteMany({ where: { workflowId: zapId } }),
+      prisma.workflow.delete({ where: { id: zapId } }),
+    ]);
+
+    res.status(200).json({ message: "Workflow deleted" });
+    return;
+  } catch (error: any) {
+    console.error("Error deleting zap:", error);
+    res.status(500).json({ error: error.message });
+    return;
+  }
+};

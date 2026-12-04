@@ -10,6 +10,7 @@ export default function WorkflowList({
   loading,
   error,
   onReload,
+  onDelete,
 }: {
   zaps: Zap[]
   filtered: Zap[]
@@ -17,6 +18,7 @@ export default function WorkflowList({
   loading: boolean
   error: string | null
   onReload: () => void
+  onDelete: (id: string) => Promise<string | null>
 }) {
   const body = () => {
     if (loading) return <LoadingGrid />
@@ -26,7 +28,7 @@ export default function WorkflowList({
     return (
       <div className={ZAP_GRID}>
         {filtered.map((zap) => (
-          <ZapCard key={zap.id} zap={zap} />
+          <ZapCard key={zap.id} zap={zap} onDelete={onDelete} />
         ))}
         <NewWorkflowCard />
       </div>

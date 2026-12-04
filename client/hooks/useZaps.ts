@@ -3,6 +3,7 @@
 import axios from "axios"
 import { useCallback, useEffect, useState } from "react"
 import { API, SERVER_URL } from "@/lib/constants"
+import { deleteWorkflow } from "@/lib/workflows"
 import type { Zap } from "@/lib/types"
 
 export function useZaps() {
@@ -29,5 +30,11 @@ export function useZaps() {
 
   useEffect(load, [load])
 
-  return { zaps, loading, error, reload: load }
+  const remove = useCallback(async (id: string) => {
+    const failure = await deleteWorkflow(id)
+    if (!failure) setZaps((prev) => prev.filter((z) => z.id !== id))
+    return failure
+  }, [])
+
+  return { zaps, loading, error, reload: load, remove }
 }

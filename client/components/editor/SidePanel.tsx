@@ -6,6 +6,7 @@ export default function SidePanel({
   open,
   query,
   saving,
+  editing = false,
   onQueryChange,
   onClose,
   onPublish,
@@ -14,6 +15,7 @@ export default function SidePanel({
   open: boolean
   query: string
   saving: boolean
+  editing?: boolean
   onQueryChange: (value: string) => void
   onClose: () => void
   onPublish: () => void
@@ -55,7 +57,7 @@ export default function SidePanel({
           className="mt-2 flex items-center justify-center gap-2 rounded-full bg-neutral-950 py-3 text-[13px] font-medium text-white transition-transform active:scale-[0.98] disabled:opacity-70 lg:hidden"
         >
           <PublishIcon saving={saving} />
-          <PublishLabel saving={saving} />
+          <PublishLabel saving={saving} editing={editing} />
         </button>
       </div>
     </aside>

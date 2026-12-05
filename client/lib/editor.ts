@@ -14,6 +14,27 @@ export const ACTION_FIELDS: Record<string, StepField[]> = {
   SendEmail: [
     { key: "email", label: "Recipient", type: "email", placeholder: "name@company.com" },
     { key: "body", label: "Body", type: "textarea", placeholder: "Write the email body..." },
+    {
+      key: "smtpUser",
+      label: "Send from (SMTP email)",
+      type: "email",
+      placeholder: "you@gmail.com",
+      hint: "Optional. Leave blank to send from Trigr's address.",
+    },
+    {
+      key: "smtpPassword",
+      label: "SMTP password",
+      type: "password",
+      placeholder: "App password",
+      hint: "For Gmail, use an app password, not your account password. It's stored encrypted.",
+    },
+    {
+      key: "smtpHost",
+      label: "SMTP host",
+      type: "text",
+      placeholder: "smtp.gmail.com",
+      hint: "Optional. Defaults to Gmail. Port 587 is used.",
+    },
   ],
   SendSol: [
     { key: "to", label: "Recipient address", type: "text", placeholder: "Wallet address" },

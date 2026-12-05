@@ -1,6 +1,7 @@
 import prisma from "../db";
 import { zapCreateSchema } from "../types";
 import { RequestHandler } from "express";
+import { sealMetadata } from "../secrets";
 
 export const createZapHandler: RequestHandler = async (req, res) => {
   // @ts-ignore
@@ -47,6 +48,10 @@ export const createZapHandler: RequestHandler = async (req, res) => {
       return;
     }
 
+    const actionMetadata = await Promise.all(
+      parsedData.data.actions.map((x) => sealMetadata(x.actionMetadata, String(userId))),
+    );
+
     const zapId = await prisma.$transaction(async (tx) => {
       const zap = await tx.workflow.create({
         data: {
@@ -56,7 +61,7 @@ export const createZapHandler: RequestHandler = async (req, res) => {
             create: parsedData.data.actions.map((x, index) => ({
               actionId: x.availableActionId,
               sortingOrder: index,
-              metadata: x.actionMetadata,
+              metadata: actionMetadata[index] as object,
             })),
           },
         },
@@ -206,6 +211,10 @@ export const updateZapHandler: RequestHandler = async (req, res) => {
       return;
     }
 
+    const actionMetadata = await Promise.all(
+      parsedData.data.actions.map((x) => sealMetadata(x.actionMetadata, String(userId))),
+    );
+
     await prisma.$transaction(async (tx) => {
       const triggerInstance = await tx.trigger.upsert({
         where: { workflowId: zapId },
@@ -230,7 +239,7 @@ export const updateZapHandler: RequestHandler = async (req, res) => {
             create: parsedData.data.actions.map((x, index) => ({
               actionId: x.availableActionId,
               sortingOrder: index,
-              metadata: x.actionMetadata ?? {},
+              metadata: actionMetadata[index] as object,
             })),
           },
         },

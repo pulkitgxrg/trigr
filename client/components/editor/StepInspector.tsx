@@ -9,7 +9,10 @@ const INPUT =
 
 function FieldInput({ step, field, onChange }: { step: WorkflowStep; field: StepField; onChange: (key: string, value: string) => void }) {
   const id = `${step.id}-${field.key}`
-  const value = step.metadata[field.key] ?? ""
+  const raw = step.metadata[field.key] ?? ""
+  const saved = field.type === "password" && raw.startsWith("enc:")
+  const value = saved ? "" : raw
+  const placeholder = saved ? "Saved. Type to replace" : field.placeholder
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block text-[12px] font-medium text-neutral-700">
@@ -28,12 +31,14 @@ function FieldInput({ step, field, onChange }: { step: WorkflowStep; field: Step
         <input
           id={id}
           type={field.type}
-          placeholder={field.placeholder}
+          placeholder={placeholder}
           value={value}
+          autoComplete={field.type === "password" ? "new-password" : undefined}
           onChange={(e) => onChange(field.key, e.target.value)}
           className={INPUT}
         />
       )}
+      {field.hint && <p className="mt-1.5 text-[11.5px] leading-snug text-neutral-500">{field.hint}</p>}
     </div>
   )
 }

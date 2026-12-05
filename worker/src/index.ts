@@ -6,7 +6,8 @@ import { Prisma } from "./generated/prisma/client";
 import { parse } from "./parser";
 
 import { TOPIC_NAME } from "./constants";
-import { sendEmail } from "./email";
+import { sendEmail, SmtpCredentials } from "./email";
+import { isSealed, openSecret } from "./secrets";
 import { sendSol } from "./solana";
 
 type JsonObject = Prisma.JsonObject;
@@ -102,7 +103,6 @@ async function main() {
 
       try {
         if (currentAction.type.name === "SendEmail") {
-          console.log("working");
           const body = parse(
             (currentAction.metadata as JsonObject)?.body as string,
             runMetadata
@@ -113,7 +113,19 @@ async function main() {
           );
           if (!to || !body) throw new Error("Invalid email action fields");
 
-          await sendEmail(to, body);
+          const meta = currentAction.metadata as JsonObject;
+          const smtpUser = typeof meta?.smtpUser === "string" ? meta.smtpUser.trim() : "";
+          const smtpPassword = meta?.smtpPassword;
+          let smtp: SmtpCredentials | undefined;
+          if (smtpUser && isSealed(smtpPassword)) {
+            smtp = {
+              user: smtpUser,
+              pass: await openSecret(smtpPassword, String(workflowRun.workflow.userId)),
+              host: typeof meta?.smtpHost === "string" ? meta.smtpHost.trim() : undefined,
+            };
+          }
+
+          await sendEmail(to, body, smtp);
         }
 
         if (currentAction.type.name === "SendSol") {

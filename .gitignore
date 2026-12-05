@@ -39,3 +39,4 @@ generated
 skills-lock.json
 .agents/skills/*
 .claude/skills/*
+certs/

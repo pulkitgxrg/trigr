@@ -9,7 +9,5 @@ COPY . .
 
 RUN npm run build
 
-ENV DATABASE_URL=postgresql://postgres:postgres@postgres:5432/trigr
-ENV KAFKA_BROKER=kafka:9092
 
-CMD ["npm", "run", "start"]
+CMD ["node", "dist/index.js"]

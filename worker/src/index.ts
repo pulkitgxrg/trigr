@@ -1,7 +1,7 @@
 require("dotenv").config();
 
 import prisma from "./utils/db";
-import { Kafka } from "kafkajs";
+import { createKafka, ensureTopic } from "./kafka";
 import { Prisma } from "./generated/prisma/client";
 import { parse } from "./parser";
 
@@ -12,16 +12,15 @@ import { sendSol } from "./solana";
 
 type JsonObject = Prisma.JsonObject;
 
-const kafka = new Kafka({
-  clientId: "outbox-processor",
-  brokers: ["localhost:9092"],
-});
+const kafka = createKafka("workflow-worker");
 
 async function main() {
   const consumer = kafka.consumer({ groupId: "main-worker" });
   await consumer.connect();
   const producer = kafka.producer();
   await producer.connect();
+
+  await ensureTopic(kafka, TOPIC_NAME);
 
   await consumer.subscribe({ topic: TOPIC_NAME, fromBeginning: true });
 
@@ -173,4 +172,7 @@ async function main() {
   });
 }
 
-main().catch(console.error);
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

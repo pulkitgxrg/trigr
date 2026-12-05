@@ -1,43 +1,53 @@
-import { Kafka } from "kafkajs";
+import "dotenv/config";
+import { createKafka, ensureTopic } from "./kafka";
 import prisma from "./db";
 
 import { TOPIC_NAME } from "./constants";
 
-const kafka = new Kafka({
-  clientId: "outbox-processor",
-  brokers: ["localhost:9092"],
-});
+const kafka = createKafka("outbox-processor");
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function main() {
-  const producer =  kafka.producer();
+  await ensureTopic(kafka, TOPIC_NAME);
+
+  const producer = kafka.producer();
   await producer.connect();
+  console.log("Processor connected to Kafka");
 
-  while(1) {
+  while (true) {
+    try {
       const pendingRows = await prisma.workflowRunOutbox.findMany({
-          where :{},
-          take: 10
-      })
-      console.log(pendingRows);
+        take: 10,
+      });
 
-      producer.send({
+      if (pendingRows.length > 0) {
+        await producer.send({
           topic: TOPIC_NAME,
-          messages: pendingRows.map(r => {
-              return {
-                  value: JSON.stringify({ workflowRunId: r.workflowRunId, stage: 0 })
-              }
-          })
-      })  
+          messages: pendingRows.map((r) => ({
+            value: JSON.stringify({ workflowRunId: r.workflowRunId, stage: 0 }),
+          })),
+        });
 
-      await prisma.workflowRunOutbox.deleteMany({
+        await prisma.workflowRunOutbox.deleteMany({
           where: {
-              id: {
-                  in: pendingRows.map(x => x.id)
-              }
-          }
-      })
+            id: {
+              in: pendingRows.map((x) => x.id),
+            },
+          },
+        });
 
-      await new Promise(r => setTimeout(r, 3000));
+        console.log(`Queued ${pendingRows.length} workflow run(s)`);
+      }
+    } catch (err) {
+      console.error("Processor loop error:", err);
+    }
+
+    await sleep(3000);
   }
 }
 
-main();
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

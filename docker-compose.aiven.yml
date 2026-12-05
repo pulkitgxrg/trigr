@@ -1,0 +1,22 @@
+x-kafka-env: &kafka-env
+  KAFKA_SSL_CA: /certs/ca.pem
+  KAFKA_SSL_CERT: /certs/service.cert
+  KAFKA_SSL_KEY: /certs/service.key
+  NODE_OPTIONS: --max-old-space-size=128
+
+services:
+  processor:
+    build: ./processor
+    restart: unless-stopped
+    env_file: ./processor/.env
+    environment: *kafka-env
+    volumes:
+      - ./certs:/certs:ro
+
+  worker:
+    build: ./worker
+    restart: unless-stopped
+    env_file: ./worker/.env
+    environment: *kafka-env
+    volumes:
+      - ./certs:/certs:ro

@@ -12,7 +12,7 @@ export default function SiteFooter() {
         <div className="max-w-xs">
           <Logo />
           <p className="mt-3 text-[13.5px] leading-relaxed text-neutral-500">
-            Open-source workflow automation. Webhooks in, email and Solana out.
+            Open-source workflow automation. Webhooks in; email, Slack, Discord and API calls out.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-10 text-[13.5px] sm:grid-cols-3">

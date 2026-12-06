@@ -70,7 +70,6 @@ services:
       - SMTP_USERNAME="your_smtp_email"
       - SMTP_PASSWORD="your_smtp_password"
       - SMTP_ENDPOINT="your_smtp_endpoint"
-      - SOLANA_PRIVATE_KEY="your_solana_key"
     depends_on:
       - postgres
       - kafka

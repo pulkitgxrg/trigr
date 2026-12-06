@@ -37,10 +37,6 @@ export const ACTION_FIELDS: Record<string, StepField[]> = {
       hint: "Optional. Defaults to Gmail. Port 587 is used.",
     },
   ],
-  SendSol: [
-    { key: "to", label: "Recipient address", type: "text", placeholder: "Wallet address" },
-    { key: "amount", label: "Amount (SOL)", type: "number", placeholder: "0.00" },
-  ],
   DiscordMessage: [
     {
       key: "discordWebhookUrl",
@@ -112,7 +108,6 @@ export const ACTION_FIELDS: Record<string, StepField[]> = {
 
 const DESCRIPTIONS: Record<string, string> = {
   SendEmail: "Send an email",
-  SendSol: "Transfer SOL to a wallet",
   DiscordMessage: "Post a message to a Discord channel",
   SlackMessage: "Post a message to a Slack channel",
   HttpRequest: "Call any API over HTTP",

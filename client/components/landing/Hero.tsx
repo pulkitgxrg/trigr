@@ -61,7 +61,7 @@ export default function Hero({ signedIn }: { signedIn: boolean }) {
           className="mx-auto mt-7 max-w-[15ch] text-[44px] font-medium leading-[1.02] tracking-[-0.035em] sm:max-w-none sm:text-[64px] lg:text-[80px]"
         />
         <p className="mx-auto mt-6 max-w-[34rem] text-[16.5px] leading-relaxed text-neutral-500 sm:text-[18px]">
-          Turn a webhook into an email, a Solana transfer, or both. Build the workflow on a canvas and it runs on its own.
+          Turn a webhook into an email, a Slack or Discord message, or an API call. Build the workflow on a canvas and it runs on its own.
         </p>
         <div className="mt-10">{signedIn ? <SignedInActions /> : <HeroEmailForm />}</div>
         {!signedIn && (

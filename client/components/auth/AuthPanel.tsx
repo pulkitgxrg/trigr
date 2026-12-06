@@ -39,7 +39,7 @@ export default function AuthPanel() {
             className="text-[30px] font-medium leading-[1.1] tracking-[-0.03em]"
           />
           <p className="mt-4 max-w-sm text-[14px] leading-relaxed text-neutral-400">
-            Catch a webhook, then send email and SOL in order, filled with fields from the payload.
+            Catch a webhook, then send an email, post to Slack or Discord, or call an API, in order, filled with fields from the payload.
           </p>
         </div>
       </div>

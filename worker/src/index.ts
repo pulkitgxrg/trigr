@@ -9,7 +9,6 @@ import { TOPIC_NAME } from "./constants";
 import { sendEmail, SmtpCredentials } from "./email";
 import { isSealed, openIfSealed, openSecret } from "./secrets";
 import { parseHeaders, sendDiscordMessage, sendHttpRequest, sendSlackMessage } from "./integrations";
-import { sendSol } from "./solana";
 
 type JsonObject = Prisma.JsonObject;
 
@@ -126,20 +125,6 @@ async function main() {
           }
 
           await sendEmail(to, body, smtp);
-        }
-
-        if (currentAction.type.name === "SendSol") {
-          const amount = parse(
-            (currentAction.metadata as JsonObject)?.amount as string,
-            runMetadata
-          );
-          const to = parse(
-            (currentAction.metadata as JsonObject)?.to as string,
-            runMetadata
-          );
-          if (!to || !amount) throw new Error("Invalid solana action fields");
-
-          await sendSol(to, amount);
         }
 
         const actionMeta = (currentAction.metadata ?? {}) as JsonObject;

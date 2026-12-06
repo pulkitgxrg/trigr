@@ -17,25 +17,25 @@ export const lineGrid = (size: number, mask: string) => ({
 })
 
 export const HERO_SKY =
-  "radial-gradient(60% 50% at 18% 18%, rgba(255,255,255,.55), transparent 70%), linear-gradient(180deg, #b9c8ef 0%, #cfc6f0 38%, #c3b0ee 62%, #a98fe6 100%)"
+  "radial-gradient(55% 45% at 50% 38%, rgba(198,243,107,.16), transparent 70%), radial-gradient(40% 35% at 15% 12%, rgba(255,255,255,.06), transparent 70%), linear-gradient(180deg, #171917 0%, #111211 55%, #0b0c0b 100%)"
 
 export const HERO_CLOUDS = [
   {
     className: "top-[12%] h-24",
-    background: "linear-gradient(90deg, transparent, rgba(255,255,255,.55) 30%, rgba(232,210,245,.5) 60%, transparent)",
+    background: "linear-gradient(90deg, transparent, rgba(255,255,255,.05) 30%, rgba(198,243,107,.08) 60%, transparent)",
   },
   {
     className: "top-[30%] h-16 opacity-70",
-    background: "linear-gradient(90deg, rgba(200,170,235,.7), transparent 45%, rgba(255,255,255,.5) 80%, transparent)",
+    background: "linear-gradient(90deg, rgba(198,243,107,.07), transparent 45%, rgba(255,255,255,.04) 80%, transparent)",
   },
 ] as const
 
 export const HERO_HILLS = {
   viewBox: "0 0 1200 500",
   layers: [
-    { id: "h1", from: "#b48cf0", to: "#6f43d6", opacity: 0.85, d: "M0 210 C 180 130, 330 200, 520 170 S 860 90, 1200 160 L1200 500 L0 500Z" },
-    { id: "h2", from: "#d77ad8", to: "#7a3fd0", opacity: 0.9, d: "M0 300 C 220 220, 380 330, 620 270 S 980 200, 1200 280 L1200 500 L0 500Z" },
-    { id: "h3", from: "#8f5ee6", to: "#4a23a8", opacity: 1, d: "M0 390 C 260 330, 460 420, 720 370 S 1040 330, 1200 380 L1200 500 L0 500Z" },
+    { id: "h1", from: "#2a3220", to: "#141613", opacity: 0.9, d: "M0 210 C 180 130, 330 200, 520 170 S 860 90, 1200 160 L1200 500 L0 500Z" },
+    { id: "h2", from: "#3a4a22", to: "#151813", opacity: 0.95, d: "M0 300 C 220 220, 380 330, 620 270 S 980 200, 1200 280 L1200 500 L0 500Z" },
+    { id: "h3", from: "#55702a", to: "#0b0c0b", opacity: 1, d: "M0 390 C 260 330, 460 420, 720 370 S 1040 330, 1200 380 L1200 500 L0 500Z" },
   ],
 } as const
 

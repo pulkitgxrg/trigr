@@ -55,7 +55,7 @@ export default function HubDiagram() {
       viewBox={HUB.viewBox}
       className="h-auto w-full"
       role="img"
-      aria-label={`A webhook enters ${APP_NAME}, which runs email and Solana actions in order`}
+      aria-label={`A webhook enters ${APP_NAME}, which runs email, Slack, Discord and HTTP actions in order`}
     >
       <defs>
         <radialGradient id="hub-glow" cx="50%" cy="50%" r="50%">

@@ -4,12 +4,13 @@
 
 ![trigr](https://socialify.git.ci/pulkitgxrg/trigr/image?language=1&name=1&owner=1&theme=Dark)
 
-A powerful automation platform that connects webhooks, email notifications, and Solana blockchain integration.
+A workflow automation platform that turns webhooks into emails, Slack and Discord messages, and HTTP requests.
 
 ## Features
 - Webhooks: Trigger events and actions programmatically.
-- Email Notifications: Automate sending and receiving emails.
-- Solana Integration: Utilize Solana blockchain for decentralized operations.
+- Email: Send from the default sender or your own SMTP account.
+- Discord and Slack: Post messages to channels through webhook URLs.
+- HTTP Requests: Call any public API with a custom method, headers and body.
 - Scalable Architecture: Powered by Kafka for message streaming.
 - Full-Stack Solution: Built using Next.js, Node.js, and Express for both frontend and backend functionalities.
 - Database Management: Prisma ORM integrated with PostgreSQL for efficient data handling.

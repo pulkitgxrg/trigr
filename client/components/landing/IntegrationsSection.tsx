@@ -9,7 +9,7 @@ export default function IntegrationsSection() {
     <section id="integrations" className="scroll-mt-16">
       <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
         <SectionLabel n={4}>Integrations</SectionLabel>
-        <div className="mt-10 grid gap-px overflow-hidden rounded-[24px] bg-white/[0.08] md:grid-cols-4">
+        <div className="mt-10 grid gap-px overflow-hidden rounded-[24px] bg-white/[0.08] md:grid-cols-3">
           <div className="flex flex-col justify-between gap-8 p-6" style={{ background: COLORS.ink }}>
             <p className="text-[18px] font-medium leading-snug tracking-tight">What you can connect today.</p>
             <a

@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Trigr - Your workflow automation",
-  description: "Turn a webhook into an email, a Solana transfer, or both. Build workflows on a canvas and let them run.",
+  description: "Turn a webhook into an email, a Slack or Discord message, or an API call. Build workflows on a canvas and let them run.",
 };
 
 export default function RootLayout({

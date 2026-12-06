@@ -10,7 +10,7 @@ const INPUT =
 function FieldInput({ step, field, onChange }: { step: WorkflowStep; field: StepField; onChange: (key: string, value: string) => void }) {
   const id = `${step.id}-${field.key}`
   const raw = step.metadata[field.key] ?? ""
-  const saved = field.type === "password" && raw.startsWith("enc:")
+  const saved = !!field.secret && raw.startsWith("enc:")
   const value = saved ? "" : raw
   const placeholder = saved ? "Saved. Type to replace" : field.placeholder
   return (
@@ -18,14 +18,28 @@ function FieldInput({ step, field, onChange }: { step: WorkflowStep; field: Step
       <label htmlFor={id} className="mb-1.5 block text-[12px] font-medium text-neutral-700">
         {field.label}
       </label>
-      {field.type === "textarea" ? (
+      {field.type === "select" ? (
+        <select
+          id={id}
+          value={raw || field.options?.[0] || ""}
+          onChange={(e) => onChange(field.key, e.target.value)}
+          className={INPUT}
+        >
+          {field.options?.map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </select>
+      ) : field.type === "textarea" ? (
         <textarea
           id={id}
           rows={4}
-          placeholder={field.placeholder}
+          placeholder={placeholder}
           value={value}
+          spellCheck={field.monospace ? false : undefined}
           onChange={(e) => onChange(field.key, e.target.value)}
-          className={`${INPUT} resize-none`}
+          className={`${INPUT} resize-none${field.monospace ? " font-mono text-[12px]" : ""}`}
         />
       ) : (
         <input
@@ -33,7 +47,7 @@ function FieldInput({ step, field, onChange }: { step: WorkflowStep; field: Step
           type={field.type}
           placeholder={placeholder}
           value={value}
-          autoComplete={field.type === "password" ? "new-password" : undefined}
+          autoComplete={field.type === "password" ? "new-password" : "off"}
           onChange={(e) => onChange(field.key, e.target.value)}
           className={INPUT}
         />

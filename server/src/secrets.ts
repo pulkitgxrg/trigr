@@ -1,6 +1,6 @@
 const PREFIX = "enc:v1:";
 
-export const SECRET_KEYS = ["smtpPassword"] as const;
+export const SECRET_KEYS = ["smtpPassword", "discordWebhookUrl", "slackWebhookUrl", "httpHeaders"] as const;
 
 const toB64 = (bytes: Uint8Array) => Buffer.from(bytes).toString("base64");
 const fromB64 = (value: string) => new Uint8Array(Buffer.from(value, "base64"));
@@ -35,6 +35,11 @@ export async function openSecret(sealed: string, owner: string) {
     fromB64(data),
   );
   return new TextDecoder().decode(plain);
+}
+
+export async function openIfSealed(value: unknown, owner: string) {
+  if (isSealed(value)) return openSecret(value, owner);
+  return typeof value === "string" ? value : "";
 }
 
 export async function sealMetadata(metadata: unknown, owner: string) {

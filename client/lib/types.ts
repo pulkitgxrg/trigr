@@ -22,9 +22,12 @@ export interface WorkflowStep {
 export interface StepField {
   key: string
   label: string
-  type: "text" | "email" | "number" | "textarea" | "password"
+  type: "text" | "email" | "number" | "textarea" | "password" | "url" | "select"
   placeholder: string
   hint?: string
+  secret?: boolean
+  options?: string[]
+  monospace?: boolean
 }
 
 export interface Zap {

@@ -26,6 +26,7 @@ export const ACTION_FIELDS: Record<string, StepField[]> = {
       label: "SMTP password",
       type: "password",
       placeholder: "App password",
+      secret: true,
       hint: "For Gmail, use an app password, not your account password. It's stored encrypted.",
     },
     {
@@ -40,11 +41,81 @@ export const ACTION_FIELDS: Record<string, StepField[]> = {
     { key: "to", label: "Recipient address", type: "text", placeholder: "Wallet address" },
     { key: "amount", label: "Amount (SOL)", type: "number", placeholder: "0.00" },
   ],
+  DiscordMessage: [
+    {
+      key: "discordWebhookUrl",
+      label: "Discord webhook URL",
+      type: "url",
+      placeholder: "https://discord.com/api/webhooks/...",
+      hint: "In Discord: Channel settings → Integrations → Webhooks → Copy URL. Stored encrypted.",
+      secret: true,
+    },
+    {
+      key: "message",
+      label: "Message",
+      type: "textarea",
+      placeholder: "New signup: {user.email}",
+      hint: "Use {field} to insert data from the webhook. Up to 2,000 characters.",
+    },
+  ],
+  SlackMessage: [
+    {
+      key: "slackWebhookUrl",
+      label: "Slack webhook URL",
+      type: "url",
+      placeholder: "https://hooks.slack.com/services/...",
+      hint: "Create an Incoming Webhook in your Slack app settings and copy its URL. Stored encrypted.",
+      secret: true,
+    },
+    {
+      key: "message",
+      label: "Message",
+      type: "textarea",
+      placeholder: "New signup: {user.email}",
+      hint: "Use {field} to insert data from the webhook.",
+    },
+  ],
+  HttpRequest: [
+    {
+      key: "method",
+      label: "Method",
+      type: "select",
+      placeholder: "",
+      options: ["POST", "GET", "PUT", "PATCH", "DELETE"],
+    },
+    {
+      key: "url",
+      label: "URL",
+      type: "url",
+      placeholder: "https://api.example.com/endpoint",
+      hint: "Public http or https URLs only. Use {field} to insert webhook data.",
+    },
+    {
+      key: "httpHeaders",
+      label: "Headers (JSON)",
+      type: "textarea",
+      placeholder: '{"Authorization": "Bearer ..."}',
+      hint: "Optional. Stored encrypted, so saved headers stay hidden. Type to replace them all.",
+      secret: true,
+      monospace: true,
+    },
+    {
+      key: "body",
+      label: "Body",
+      type: "textarea",
+      placeholder: '{"email": "{user.email}"}',
+      hint: "Optional. Not sent for GET. JSON bodies get a JSON content type automatically.",
+      monospace: true,
+    },
+  ],
 }
 
 const DESCRIPTIONS: Record<string, string> = {
   SendEmail: "Send an email",
   SendSol: "Transfer SOL to a wallet",
+  DiscordMessage: "Post a message to a Discord channel",
+  SlackMessage: "Post a message to a Slack channel",
+  HttpRequest: "Call any API over HTTP",
   Webhook: "Catch a webhook request",
 }
 

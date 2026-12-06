@@ -1,6 +1,10 @@
 import { TINTS } from "./constants"
 
-export const prettyName = (name = "") => name.replace(/([a-z])([A-Z])/g, "$1 $2")
+const DISPLAY_NAMES: Record<string, string> = {
+  HttpRequest: "HTTP Request",
+}
+
+export const prettyName = (name = "") => DISPLAY_NAMES[name] ?? name.replace(/([a-z])([A-Z])/g, "$1 $2")
 
 export const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 

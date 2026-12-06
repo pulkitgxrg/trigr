@@ -7,7 +7,8 @@ import { parse } from "./parser";
 
 import { TOPIC_NAME } from "./constants";
 import { sendEmail, SmtpCredentials } from "./email";
-import { isSealed, openSecret } from "./secrets";
+import { isSealed, openIfSealed, openSecret } from "./secrets";
+import { parseHeaders, sendDiscordMessage, sendHttpRequest, sendSlackMessage } from "./integrations";
 import { sendSol } from "./solana";
 
 type JsonObject = Prisma.JsonObject;
@@ -139,6 +140,46 @@ async function main() {
           if (!to || !amount) throw new Error("Invalid solana action fields");
 
           await sendSol(to, amount);
+        }
+
+        const actionMeta = (currentAction.metadata ?? {}) as JsonObject;
+        const owner = String(workflowRun.workflow.userId);
+        const field = (key: string) => {
+          const value = actionMeta[key];
+          return typeof value === "string" ? value : "";
+        };
+
+        if (currentAction.type.name === "DiscordMessage") {
+          const webhookUrl = await openIfSealed(actionMeta.discordWebhookUrl, owner);
+          const message = parse(field("message"), runMetadata);
+          if (!webhookUrl || !message) throw new Error("Invalid Discord action fields");
+
+          await sendDiscordMessage(webhookUrl, message);
+        }
+
+        if (currentAction.type.name === "SlackMessage") {
+          const webhookUrl = await openIfSealed(actionMeta.slackWebhookUrl, owner);
+          const message = parse(field("message"), runMetadata);
+          if (!webhookUrl || !message) throw new Error("Invalid Slack action fields");
+
+          await sendSlackMessage(webhookUrl, message);
+        }
+
+        if (currentAction.type.name === "HttpRequest") {
+          const url = parse(field("url"), runMetadata);
+          if (!url) throw new Error("Invalid HTTP request action fields");
+          const rawHeaders = await openIfSealed(actionMeta.httpHeaders, owner);
+          const headers = Object.fromEntries(
+            Object.entries(parseHeaders(rawHeaders)).map(([k, v]) => [k, parse(v, runMetadata)]),
+          );
+
+          const status = await sendHttpRequest({
+            url,
+            method: field("method"),
+            headers,
+            body: parse(field("body"), runMetadata),
+          });
+          console.log(`HTTP request to ${new URL(url).host} returned ${status}`);
         }
       } catch (err) {
         console.error("Error processing action:", err);

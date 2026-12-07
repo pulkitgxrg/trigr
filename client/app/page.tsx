@@ -7,7 +7,6 @@ import AboutSection from "@/components/landing/AboutSection"
 import HowItWorks from "@/components/landing/HowItWorks"
 import BuilderSection from "@/components/landing/BuilderSection"
 import IntegrationsSection from "@/components/landing/IntegrationsSection"
-import ClosingCta from "@/components/landing/ClosingCta"
 
 export default async function Home() {
   const signedIn = (await cookies()).has(TOKEN_COOKIE)
@@ -23,9 +22,8 @@ export default async function Home() {
           <BuilderSection />
           <IntegrationsSection />
         </div>
-        <ClosingCta signedIn={signedIn} />
       </main>
-      <SiteFooter />
+      <SiteFooter signedIn={signedIn} />
     </div>
   )
 }

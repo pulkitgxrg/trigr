@@ -3,9 +3,9 @@ import { ArrowRight, Plus } from "lucide-react"
 import { IconBrandGithub } from "@tabler/icons-react"
 import { GITHUB_URL, ROUTES } from "@/lib/constants"
 import { STACK } from "@/lib/content"
-import TwoToneHeading from "@/components/common/TwoToneHeading"
 import { textLinkClass } from "@/components/auth/styles"
 import HeroEmailForm from "./HeroEmailForm"
+import HeroHeading from "./HeroHeading"
 import HeroVisual from "./HeroVisual"
 
 function SignedInActions() {
@@ -51,13 +51,11 @@ export default function Hero({ signedIn }: { signedIn: boolean }) {
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-neutral-950 text-white">
             <IconBrandGithub className="h-3.5 w-3.5" />
           </span>
-          Open source · MIT licensed
+          Give it a Star
         </a>
-        <TwoToneHeading
-          as="h1"
+        <HeroHeading
           lead="Connect anything."
           muted="Automate everything."
-          mutedClassName="text-neutral-400"
           className="mx-auto mt-7 max-w-[15ch] text-[44px] font-medium leading-[1.02] tracking-[-0.035em] sm:max-w-none sm:text-[64px] lg:text-[80px]"
         />
         <p className="mx-auto mt-6 max-w-[34rem] text-[16.5px] leading-relaxed text-neutral-500 sm:text-[18px]">

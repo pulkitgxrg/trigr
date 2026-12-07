@@ -119,25 +119,33 @@
   body {
     @apply bg-background text-foreground;
   }
+  html {
+    cursor: url("/cursors/arrow.svg") 3 2, auto;
+  }
+  a[href],
+  button:not(:disabled),
+  [role="button"],
+  [role="menuitem"],
+  [role="menuitemcheckbox"],
+  [role="menuitemradio"],
+  [role="option"],
+  [role="tab"],
+  [role="switch"],
+  label[for],
+  select,
+  summary {
+    cursor: url("/cursors/pointer.svg") 8 3, pointer;
+  }
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="button"]),
+  textarea,
+  [contenteditable="true"] {
+    cursor: text;
+  }
 }
 
 ::selection {
-  background: #F97315;
-  color: #fff;
-}
-
-::-moz-selection {
-  background: #F97315;
-  color: #fff;
-}
-
-html ::selection {
-  background: #F97315 !important;
-  color: #fff !important;
-}
-html ::-moz-selection {
-  background: #F97315 !important;
-  color: #fff !important;
+  background-color: #c6f36b;
+  color: #0b0c0b;
 }
 
 .shimmer {
@@ -164,5 +172,28 @@ html ::-moz-selection {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes aurora {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+}
+
+.animate-aurora {
+  transform: translate(-50%, -50%);
+  animation: aurora 9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-aurora {
+    animation: none;
   }
 }

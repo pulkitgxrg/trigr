@@ -2,6 +2,7 @@ import {
   CheckCircle2,
   Circle,
   Clock,
+  Filter,
   Loader2,
   MinusCircle,
   XCircle,
@@ -23,6 +24,12 @@ export const RUN_STATUS: Record<
     className: "bg-[#fde8ec] text-[#b3264d]",
     bar: "#e2557a",
     icon: XCircle,
+  },
+  stopped: {
+    label: "Filtered out",
+    className: "bg-[#fff0e2] text-[#a8561a]",
+    bar: "#e9842f",
+    icon: Filter,
   },
   running: {
     label: "Running",

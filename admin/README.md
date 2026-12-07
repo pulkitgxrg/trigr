@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Trigr admin
 
-## Getting Started
+A local-only Next.js app for managing the triggers and actions people can pick in the workflow editor. It has no login, so it only listens on `127.0.0.1` and should never be deployed.
 
-First, run the development server:
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env   # set DATABASE_URL to the same database the server uses
+npm install
+npm run dev            # http://127.0.0.1:4100
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## What it does
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Lists every action and trigger with its icon, ID and how many workflow steps use it.
+- Adds, edits and deletes them. Names must be PascalCase and unique; IDs are lowercase with dashes and can't change after creation.
+- Refuses to delete anything a workflow still uses.
+- Flags names the worker has no code for, and offers one-click buttons for supported ones that aren't in the database yet.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Scripts
 
-## Learn More
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Development server on 127.0.0.1:4100 |
+| `npm run build` / `npm start` | Production build and server, also on 127.0.0.1:4100 |
+| `npm run typecheck` | Generates Prisma and route types, then runs `tsc` |
+| `npm run lint` | ESLint |
 
-To learn more about Next.js, take a look at the following resources:
+## Layout
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+app/
+  [kind]/page.tsx   Actions and Triggers pages
+  actions.ts        Server Actions: saveItem, removeItem
+  not-found.tsx
+components/          AdminHeader, ItemList, ItemRow, ItemForm, DeleteButton, AppIcon, Notice, ui/
+lib/
+  catalog.ts        kinds and the integrations the worker supports
+  validation.ts     name, ID and icon URL rules
+  store.ts          database queries (server only)
+  db.ts             Prisma client (server only)
+prisma/schema.prisma  copy of the shared schema
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+When the worker gets a new integration, add it to `SUPPORTED` in `lib/catalog.ts` so the admin stops flagging it.

@@ -1,6 +1,14 @@
 const PREFIX = "enc:v1:";
 
-export const SECRET_KEYS = ["smtpPassword", "discordWebhookUrl", "slackWebhookUrl", "httpHeaders"] as const;
+export const SECRET_KEYS = [
+  "smtpPassword",
+  "discordWebhookUrl",
+  "slackWebhookUrl",
+  "httpHeaders",
+  "teamsWebhookUrl",
+  "googleChatWebhookUrl",
+  "telegramBotToken",
+] as const;
 
 const toB64 = (bytes: Uint8Array) => Buffer.from(bytes).toString("base64");
 const fromB64 = (value: string) => new Uint8Array(Buffer.from(value, "base64"));

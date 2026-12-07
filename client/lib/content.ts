@@ -1,4 +1,14 @@
-import { IconBrandDiscord, IconBrandSlack, IconMail, IconWebhook, IconWorldWww } from "@tabler/icons-react"
+import {
+  IconBrandDiscord,
+  IconBrandGoogle,
+  IconBrandSlack,
+  IconBrandTeams,
+  IconBrandTelegram,
+  IconFilter,
+  IconMail,
+  IconWebhook,
+  IconWorldWww,
+} from "@tabler/icons-react"
 import { APP_NAME, TINT } from "./constants"
 
 export const NAV_LINKS = [
@@ -52,6 +62,10 @@ export const INTEGRATIONS = [
   { icon: IconBrandDiscord, name: "Discord", role: "Action", body: "Post a message to a channel through its webhook URL.", bg: TINT.lavender.bg },
   { icon: IconBrandSlack, name: "Slack", role: "Action", body: "Post to a channel with an incoming webhook.", bg: TINT.mint.bg },
   { icon: IconWorldWww, name: "HTTP request", role: "Action", body: "Call any public API with your own method, headers and body.", bg: TINT.peach.bg },
+  { icon: IconFilter, name: "Filter", role: "Logic", body: "Stop a run unless a field matches, like orders over $50.", bg: TINT.peach.bg },
+  { icon: IconBrandTeams, name: "Microsoft Teams", role: "Action", body: "Post to a channel through a Teams Workflows webhook.", bg: TINT.lavender.bg },
+  { icon: IconBrandGoogle, name: "Google Chat", role: "Action", body: "Post to a space through its incoming webhook.", bg: TINT.mint.bg },
+  { icon: IconBrandTelegram, name: "Telegram", role: "Action", body: "Send a message to a chat or channel through your bot.", bg: TINT.sky.bg },
 ] as const
 
 export const HERO_STEPS = [

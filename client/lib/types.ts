@@ -38,8 +38,8 @@ export interface Zap {
   actions: { id: string; sortingOrder?: number; metadata?: Record<string, string>; type?: AvailableApp }[]
 }
 
-export type RunStatus = "queued" | "running" | "success" | "failed" | "unknown"
-export type StepStatus = "success" | "failed" | "skipped"
+export type RunStatus = "queued" | "running" | "success" | "failed" | "stopped" | "unknown"
+export type StepStatus = "success" | "failed" | "stopped" | "skipped"
 
 export interface RunStep {
   id: string

@@ -1,6 +1,6 @@
 const PLACEHOLDER = /\{([A-Za-z0-9_$-]+(?:\.[A-Za-z0-9_$-]+)*)\}/g;
 
-function resolve(values: unknown, path: string): unknown {
+export function resolve(values: unknown, path: string): unknown {
   let current: unknown = values;
   for (const key of path.split(".")) {
     if (typeof current === "string") {

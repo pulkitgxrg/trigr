@@ -10,7 +10,7 @@ import { createPrismaClient, runWithPrisma } from "./db";
 
 const app = express();
 
-const allowedOrigins = (process.env.CORS_ORIGINS ?? "http://localhost:3000,https://trigr.vercel.app")
+const allowedOrigins = (process.env.CORS_ORIGINS ?? "http://localhost:3000,https://trigr.vercel.app,https://trigr.pulkitgarg.dev")
   .split(",")
   .map((o) => o.trim())
   .filter(Boolean);

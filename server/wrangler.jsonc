@@ -6,6 +6,6 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
   "vars": {
-    "CORS_ORIGINS": "http://localhost:3000,https://trigr.vercel.app"
+    "CORS_ORIGINS": "http://localhost:3000,https://trigr.vercel.app,https://trigr.pulkitgarg.dev"
   }
 }

@@ -37,3 +37,25 @@ export interface Zap {
   trigger?: { id: string; metadata?: Record<string, string>; type?: AvailableApp } | null
   actions: { id: string; sortingOrder?: number; metadata?: Record<string, string>; type?: AvailableApp }[]
 }
+
+export type RunStatus = "queued" | "running" | "success" | "failed" | "unknown"
+export type StepStatus = "success" | "failed" | "skipped"
+
+export interface RunStep {
+  id: string
+  stage: number
+  actionName: string
+  status: StepStatus
+  message: string | null
+  durationMs: number
+  createdAt: string
+}
+
+export interface WorkflowRun {
+  id: string
+  status: RunStatus
+  createdAt: string
+  finishedAt: string | null
+  metadata: unknown
+  steps: RunStep[]
+}

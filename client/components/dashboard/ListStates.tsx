@@ -1,37 +1,20 @@
 import Link from "next/link"
 import { ChevronRight, Plus, RotateCw } from "lucide-react"
 import { ROUTES, TINT } from "@/lib/constants"
+import { PillButton, PillLink } from "@/components/common/Pill"
 import ArrowConnector from "@/components/common/ArrowConnector"
-import ZapCardSkeleton from "./ZapCardSkeleton"
-
-const GRID = "grid gap-4 md:grid-cols-2 xl:grid-cols-3"
-const SKELETON_COUNT = 6
-
-export function LoadingGrid() {
-  return (
-    <div className={GRID} aria-busy="true" aria-label="Loading workflows">
-      {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
-        <ZapCardSkeleton key={i} />
-      ))}
-    </div>
-  )
-}
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div className="flex flex-col items-center rounded-[28px] border border-dashed border-neutral-300 px-6 py-16 text-center">
       <p className="text-[15px] font-medium text-neutral-900">{message}</p>
       <div className="mt-5 flex gap-2">
-        <button
-          type="button"
-          onClick={onRetry}
-          className="flex items-center gap-2 rounded-full bg-neutral-950 px-4 py-2.5 text-[13px] font-medium text-white"
-        >
+        <PillButton onClick={onRetry}>
           <RotateCw className="h-3.5 w-3.5" /> Try again
-        </button>
-        <Link href={ROUTES.login} className="rounded-full bg-white px-4 py-2.5 text-[13px] font-medium text-neutral-900 ring-1 ring-black/5">
+        </PillButton>
+        <PillLink href={ROUTES.login} variant="light">
           Sign in
-        </Link>
+        </PillLink>
       </div>
     </div>
   )
@@ -51,12 +34,9 @@ export function EmptyState() {
       <p className="mt-1.5 max-w-sm text-[13.5px] leading-relaxed text-neutral-500">
         Connect a trigger to the actions that should follow it. Your first one takes about a minute.
       </p>
-      <Link
-        href={ROUTES.createWorkflow}
-        className="mt-6 flex items-center gap-2 rounded-full bg-neutral-950 px-4 py-2.5 text-[13px] font-medium text-white transition-transform active:scale-[0.98]"
-      >
+      <PillLink href={ROUTES.createWorkflow} className="mt-6">
         Build a workflow <ChevronRight className="h-3.5 w-3.5" />
-      </Link>
+      </PillLink>
     </div>
   )
 }
@@ -83,4 +63,3 @@ export function NewWorkflowCard() {
   )
 }
 
-export { GRID as ZAP_GRID }

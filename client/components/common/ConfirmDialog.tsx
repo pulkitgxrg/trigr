@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react"
 import { Loader2, Trash2 } from "lucide-react"
+import { PillButton } from "./Pill"
 
 export default function ConfirmDialog({
   open,
@@ -58,24 +59,13 @@ export default function ConfirmDialog({
         <div className="mt-1.5 text-[13.5px] leading-relaxed text-neutral-500">{description}</div>
 
         <div className="mt-6 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={requestClose}
-            disabled={busy}
-            className="h-10 rounded-full bg-neutral-100 px-4 text-[13px] font-medium text-neutral-800 transition-colors hover:bg-neutral-200 disabled:opacity-60"
-          >
+          <PillButton variant="muted" onClick={requestClose} disabled={busy}>
             Cancel
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            disabled={busy}
-            autoFocus
-            className="flex h-10 items-center gap-2 rounded-full bg-red-600 px-4 text-[13px] font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-70"
-          >
+          </PillButton>
+          <PillButton variant="danger" onClick={onConfirm} disabled={busy} autoFocus>
             {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             {busy ? busyLabel : confirmLabel}
-          </button>
+          </PillButton>
         </div>
       </div>
     </dialog>

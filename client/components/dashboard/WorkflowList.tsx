@@ -1,7 +1,9 @@
 import { RotateCw } from "lucide-react"
 import type { Zap } from "@/lib/types"
 import ZapCard from "./ZapCard"
-import { EmptyState, ErrorState, LoadingGrid, NewWorkflowCard, NoMatches, ZAP_GRID } from "./ListStates"
+import { ZAP_GRID } from "@/lib/constants"
+import { WorkflowGridSkeleton } from "@/components/skeletons"
+import { EmptyState, ErrorState, NewWorkflowCard, NoMatches } from "./ListStates"
 
 export default function WorkflowList({
   zaps,
@@ -20,21 +22,6 @@ export default function WorkflowList({
   onReload: () => void
   onDelete: (id: string) => Promise<string | null>
 }) {
-  const body = () => {
-    if (loading) return <LoadingGrid />
-    if (error) return <ErrorState message={error} onRetry={onReload} />
-    if (zaps.length === 0) return <EmptyState />
-    if (filtered.length === 0) return <NoMatches query={query} />
-    return (
-      <div className={ZAP_GRID}>
-        {filtered.map((zap) => (
-          <ZapCard key={zap.id} zap={zap} onDelete={onDelete} />
-        ))}
-        <NewWorkflowCard />
-      </div>
-    )
-  }
-
   return (
     <section aria-label="Workflows" className="mt-10">
       <div className="mb-4 flex items-center justify-between">
@@ -52,7 +39,22 @@ export default function WorkflowList({
           </button>
         )}
       </div>
-      {body()}
+      {loading ? (
+        <WorkflowGridSkeleton />
+      ) : error ? (
+        <ErrorState message={error} onRetry={onReload} />
+      ) : zaps.length === 0 ? (
+        <EmptyState />
+      ) : filtered.length === 0 ? (
+        <NoMatches query={query} />
+      ) : (
+        <div className={ZAP_GRID}>
+          {filtered.map((zap) => (
+            <ZapCard key={zap.id} zap={zap} onDelete={onDelete} />
+          ))}
+          <NewWorkflowCard />
+        </div>
+      )}
     </section>
   )
 }

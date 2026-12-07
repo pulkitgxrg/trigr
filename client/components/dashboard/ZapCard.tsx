@@ -1,9 +1,8 @@
 "use client"
 
-import Link from "next/link"
 import { useState } from "react"
 import toast from "react-hot-toast"
-import { Pencil, Trash2 } from "lucide-react"
+import { History, Pencil, Trash2 } from "lucide-react"
 import { COLORS, ROUTES } from "@/lib/constants"
 import { prettyName, tintFor } from "@/lib/format"
 import { hookUrl, isWebhookZap, zapSteps, zapTitle } from "@/lib/zaps"
@@ -12,6 +11,7 @@ import AppImage from "@/components/common/AppImage"
 import ArrowConnector from "@/components/common/ArrowConnector"
 import Tile from "@/components/common/Tile"
 import ConfirmDialog from "@/components/common/ConfirmDialog"
+import { PillLink } from "@/components/common/Pill"
 import CopyButton from "./CopyButton"
 
 const TILE = 40
@@ -27,8 +27,6 @@ function WebhookRow({ url }: { url: string }) {
     </div>
   )
 }
-
-const PILL = "flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium transition-colors"
 
 function DeleteControl({ title, onDelete }: { title: string; onDelete: () => Promise<string | null> }) {
   const [open, setOpen] = useState(false)
@@ -91,13 +89,12 @@ export default function ZapCard({ zap, onDelete }: { zap: Zap; onDelete: (id: st
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          <Link
-            href={ROUTES.editWorkflow(zap.id)}
-            aria-label={`Edit ${title}`}
-            className={`${PILL} bg-neutral-100 text-neutral-700 hover:bg-neutral-950 hover:text-white`}
-          >
+          <PillLink href={ROUTES.workflowRuns(zap.id)} aria-label={`Run history for ${title}`} variant="soft" size="sm">
+            <History className="h-3 w-3" /> Runs
+          </PillLink>
+          <PillLink href={ROUTES.editWorkflow(zap.id)} aria-label={`Edit ${title}`} variant="soft" size="sm">
             <Pencil className="h-3 w-3" /> Edit
-          </Link>
+          </PillLink>
           <DeleteControl title={title} onDelete={() => onDelete(zap.id)} />
         </div>
       </div>

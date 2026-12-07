@@ -24,7 +24,10 @@ export const ROUTES = {
   dashboard: "/dashboard",
   createWorkflow: "/create-workflow",
   editWorkflow: (id: string) => `/workflows/${id}/edit`,
+  workflowRuns: (id: string) => `/workflows/${id}/runs`,
 } as const
+
+export const ZAP_GRID = "grid gap-4 md:grid-cols-2 xl:grid-cols-3"
 
 export const COLORS = {
   lime: "#c6f36b",

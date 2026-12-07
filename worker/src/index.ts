@@ -14,6 +14,21 @@ type JsonObject = Prisma.JsonObject;
 
 const kafka = createKafka("workflow-worker");
 
+const MESSAGE_LIMIT = 500;
+
+const errorText = (err: unknown) => {
+  const text = err instanceof Error ? err.message : String(err);
+  return text.length > MESSAGE_LIMIT ? `${text.slice(0, MESSAGE_LIMIT - 1)}…` : text;
+};
+
+async function record(label: string, write: () => Promise<unknown>) {
+  try {
+    await write();
+  } catch (err) {
+    console.error(`Could not record ${label}:`, err);
+  }
+}
+
 async function main() {
   const consumer = kafka.consumer({ groupId: "main-worker" });
   await consumer.connect();
@@ -100,6 +115,17 @@ async function main() {
 
       console.log("Action type: ", currentAction.type.name);
 
+      const sortedActions = [...workflowRun.workflow.actions].sort((a, b) => a.sortingOrder - b.sortingOrder);
+      const lastStage = sortedActions.length - 1;
+      const startedAt = Date.now();
+      let summary = "Done";
+
+      if (stage === 0) {
+        await record("run start", () =>
+          prisma.workflowRun.update({ where: { id: workflowRunId }, data: { status: "running" } }),
+        );
+      }
+
       try {
         if (currentAction.type.name === "SendEmail") {
           const body = parse(
@@ -125,6 +151,7 @@ async function main() {
           }
 
           await sendEmail(to, body, smtp);
+          summary = `Email sent to ${to}`;
         }
 
         const actionMeta = (currentAction.metadata ?? {}) as JsonObject;
@@ -140,6 +167,7 @@ async function main() {
           if (!webhookUrl || !message) throw new Error("Invalid Discord action fields");
 
           await sendDiscordMessage(webhookUrl, message);
+          summary = "Message posted to Discord";
         }
 
         if (currentAction.type.name === "SlackMessage") {
@@ -148,6 +176,7 @@ async function main() {
           if (!webhookUrl || !message) throw new Error("Invalid Slack action fields");
 
           await sendSlackMessage(webhookUrl, message);
+          summary = "Message posted to Slack";
         }
 
         if (currentAction.type.name === "HttpRequest") {
@@ -158,25 +187,78 @@ async function main() {
             Object.entries(parseHeaders(rawHeaders)).map(([k, v]) => [k, parse(v, runMetadata)]),
           );
 
+          const method = (field("method") || "POST").toUpperCase();
           const status = await sendHttpRequest({
             url,
-            method: field("method"),
+            method,
             headers,
             body: parse(field("body"), runMetadata),
           });
           console.log(`HTTP request to ${new URL(url).host} returned ${status}`);
+          summary = `${method} ${new URL(url).host} returned ${status}`;
         }
       } catch (err) {
         console.error("Error processing action:", err);
+        const durationMs = Date.now() - startedAt;
+        await record("failed step", () =>
+          prisma.workflowRunStep.createMany({
+            data: [
+              {
+                workflowRunId,
+                stage,
+                actionName: currentAction.type.name,
+                status: "failed",
+                message: errorText(err),
+                durationMs,
+              },
+              ...sortedActions
+                .filter((a) => a.sortingOrder > stage)
+                .map((a) => ({
+                  workflowRunId,
+                  stage: a.sortingOrder,
+                  actionName: a.type.name,
+                  status: "skipped",
+                  message: "Skipped because an earlier step failed",
+                })),
+            ],
+          }),
+        );
+        await record("run failure", () =>
+          prisma.workflowRun.update({
+            where: { id: workflowRunId },
+            data: { status: "failed", finishedAt: new Date() },
+          }),
+        );
         await consumer.commitOffsets([
           { topic, partition, offset: message.offset },
         ]);
         return;
       }
 
+      await record("step", () =>
+        prisma.workflowRunStep.create({
+          data: {
+            workflowRunId,
+            stage,
+            actionName: currentAction.type.name,
+            status: "success",
+            message: summary.slice(0, MESSAGE_LIMIT),
+            durationMs: Date.now() - startedAt,
+          },
+        }),
+      );
+
+      if (stage >= lastStage) {
+        await record("run success", () =>
+          prisma.workflowRun.update({
+            where: { id: workflowRunId },
+            data: { status: "success", finishedAt: new Date() },
+          }),
+        );
+      }
+
       await new Promise((r) => setTimeout(r, 500));
 
-      const lastStage = (workflowRun.workflow.actions.length || 1) - 1;
       if (stage < lastStage) {
         await producer.send({
           topic,

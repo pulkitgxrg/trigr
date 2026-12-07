@@ -291,3 +291,48 @@ export const deleteZapHandler: RequestHandler = async (req, res) => {
     return;
   }
 };
+
+const RUNS_PAGE = 25;
+
+export const getZapRunsHandler: RequestHandler = async (req, res) => {
+  // @ts-ignore
+  const userId = req.id;
+  if (!userId) {
+    res.status(401).json({ error: "Invalid user ID" });
+    return;
+  }
+
+  const { zapId } = req.params as { zapId: string };
+
+  try {
+    const owned = await prisma.workflow.findFirst({ where: { id: zapId, userId }, select: { id: true } });
+    if (!owned) {
+      res.status(404).json({ error: "Workflow not found" });
+      return;
+    }
+
+    const runs = await prisma.workflowRun.findMany({
+      where: { workflowId: zapId },
+      orderBy: { createdAt: "desc" },
+      take: RUNS_PAGE,
+      select: {
+        id: true,
+        status: true,
+        createdAt: true,
+        finishedAt: true,
+        metadata: true,
+        steps: {
+          orderBy: { stage: "asc" },
+          select: { id: true, stage: true, actionName: true, status: true, message: true, durationMs: true, createdAt: true },
+        },
+      },
+    });
+
+    res.status(200).json({ runs });
+    return;
+  } catch (error: any) {
+    console.error("Error loading runs:", error);
+    res.status(500).json({ error: "Could not load run history" });
+    return;
+  }
+};

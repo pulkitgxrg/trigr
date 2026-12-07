@@ -17,7 +17,8 @@ export { isBlockedAddress } from "./integrations/network";
 export { sendSlackMessage } from "./integrations/slack";
 export { sendTeamsMessage } from "./integrations/teams";
 export { sendTelegramMessage } from "./integrations/telegram";
-export { createActionContext, type ActionContext, type ActionHandler, type ActionResult } from "./integrations/types";
+export { createActionContext } from "./integrations/context";
+export type { ActionContext, ActionHandler, ActionResult } from "./integrations/types";
 
 export const ACTIONS: Record<string, ActionHandler> = {
   SendEmail: emailAction,

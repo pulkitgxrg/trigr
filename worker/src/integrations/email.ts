@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
-import { required, type ActionHandler } from "./types";
+import { required } from "./context";
+import type { ActionHandler } from "./types";
 
 export type SmtpCredentials = { user: string; pass: string; host?: string };
 

@@ -7,6 +7,7 @@ const TIMEOUT_MS = 10_000;
 const MAX_RESPONSE_BYTES = 1024 * 1024;
 
 const blocked = new net.BlockList();
+
 for (const [address, prefix] of [
   ["0.0.0.0", 8],
   ["10.0.0.0", 8],
@@ -25,6 +26,7 @@ for (const [address, prefix] of [
 ] as const) {
   blocked.addSubnet(address, prefix, "ipv4");
 }
+
 for (const [address, prefix] of [
   ["::", 128],
   ["::1", 128],
@@ -40,50 +42,65 @@ for (const [address, prefix] of [
 function ipv6Groups(address: string): number[] | null {
   let addr = address.toLowerCase().split("%")[0];
   const dotted = addr.match(/(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+
   if (dotted) {
     const [a, b, c, d] = dotted.slice(1).map(Number);
     addr = addr.slice(0, dotted.index) + `${((a << 8) | b).toString(16)}:${((c << 8) | d).toString(16)}`;
   }
+  
   const [head, tail] = addr.split("::");
   const headParts = head ? head.split(":") : [];
   const tailParts = tail !== undefined && tail !== "" ? tail.split(":") : [];
   const missing = 8 - headParts.length - tailParts.length;
+  
   if (addr.includes("::") ? missing < 1 : missing !== 0) return null;
+  
   const parts = [...headParts, ...Array(addr.includes("::") ? missing : 0).fill("0"), ...tailParts];
   const groups = parts.map((p) => parseInt(p, 16));
+  
   return groups.length === 8 && groups.every((g) => Number.isInteger(g) && g >= 0 && g <= 0xffff) ? groups : null;
 }
 
 function embeddedIpv4(groups: number[]): string | null {
   const isMapped = groups.slice(0, 5).every((g) => g === 0) && groups[5] === 0xffff;
   const isNat64 = groups[0] === 0x64 && groups[1] === 0xff9b && groups.slice(2, 6).every((g) => g === 0);
+  
   if (!isMapped && !isNat64) return null;
+  
   return [groups[6] >> 8, groups[6] & 0xff, groups[7] >> 8, groups[7] & 0xff].join(".");
 }
 
 export function isBlockedAddress(address: string) {
   const family = net.isIP(address);
+  
   if (family === 4) return blocked.check(address, "ipv4");
   if (family === 6) {
     const groups = ipv6Groups(address);
     if (!groups) return true;
+  
     const v4 = embeddedIpv4(groups);
     if (v4) return blocked.check(v4, "ipv4");
+  
     return blocked.check(address, "ipv6");
   }
+  
   return true;
 }
 
 const safeLookup: net.LookupFunction = (hostname, options, callback) => {
   dns.lookup(hostname, { all: true, family: options.family ?? 0 }, (err, addresses) => {
     if (err) return callback(err, "", 0);
+    
     const allowed = addresses.filter((a) => !isBlockedAddress(a.address));
+    
     if (allowed.length === 0 || allowed.length !== addresses.length) {
       return callback(new Error(`Requests to private or internal addresses are not allowed (${hostname})`), "", 0);
     }
+    
     if ((options as { all?: boolean }).all) {
       return (callback as unknown as (e: null, a: dns.LookupAddress[]) => void)(null, allowed);
     }
+    
     callback(null, allowed[0].address, allowed[0].family);
   });
 };
@@ -95,16 +112,21 @@ export function parseUrl(raw: string) {
   } catch {
     throw new Error(`Invalid URL: ${raw}`);
   }
+  
   if (url.protocol !== "https:" && url.protocol !== "http:") {
     throw new Error("Only http and https URLs are allowed");
   }
+  
   if (url.username || url.password) {
     throw new Error("Put credentials in headers, not in the URL");
   }
+  
   const host = url.hostname.replace(/^\[|\]$/g, "");
+  
   if (net.isIP(host) && isBlockedAddress(host)) {
     throw new Error(`Requests to private or internal addresses are not allowed (${host})`);
   }
+  
   return url;
 }
 
@@ -132,6 +154,7 @@ export function request(url: URL, method: string, headers: Record<string, string
     );
     req.on("timeout", () => req.destroy(new Error(`Request timed out after ${TIMEOUT_MS / 1000}s`)));
     req.on("error", reject);
+  
     if (body !== undefined) req.write(body);
     req.end();
   });

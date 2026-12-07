@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { fetchRunsPage, isActive } from "@/lib/runs"
+import { clearRuns, deleteRun, fetchRunsPage, isActive } from "@/lib/runs"
 import type { WorkflowRun, Zap } from "@/lib/types"
 
 const ACTIVE_POLL_MS = 3000
@@ -38,6 +38,21 @@ export function useRuns(workflowId: string) {
 
   const hasActive = runs.some((r) => isActive(r.status))
 
+  const removeRun = useCallback(
+    async (runId: string) => {
+      const failure = await deleteRun(workflowId, runId)
+      if (!failure) setRuns((current) => current.filter((r) => r.id !== runId))
+      return failure
+    },
+    [workflowId],
+  )
+
+  const clearHistory = useCallback(async () => {
+    const result = await clearRuns(workflowId)
+    if (!("error" in result)) setRuns((current) => current.filter((r) => isActive(r.status)))
+    return result
+  }, [workflowId])
+
   useEffect(() => {
     if (error) return
     const timer = setInterval(() => {
@@ -46,5 +61,5 @@ export function useRuns(workflowId: string) {
     return () => clearInterval(timer)
   }, [load, hasActive, error])
 
-  return { zap, runs, loading, refreshing, error, reload: load }
+  return { zap, runs, loading, refreshing, error, reload: load, removeRun, clearHistory }
 }

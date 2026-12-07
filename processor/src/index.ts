@@ -18,6 +18,8 @@ async function main() {
   while (true) {
     try {
       const pendingRows = await prisma.workflowRunOutbox.findMany({
+        where: { availableAt: { lte: new Date() } },
+        orderBy: { availableAt: "asc" },
         take: 10,
       });
 
@@ -25,7 +27,7 @@ async function main() {
         await producer.send({
           topic: TOPIC_NAME,
           messages: pendingRows.map((r) => ({
-            value: JSON.stringify({ workflowRunId: r.workflowRunId, stage: 0 }),
+            value: JSON.stringify({ workflowRunId: r.workflowRunId, stage: r.stage, attempt: r.attempt }),
           })),
         });
 
@@ -37,7 +39,7 @@ async function main() {
           },
         });
 
-        console.log(`Queued ${pendingRows.length} workflow run(s)`);
+        console.log(`Queued ${pendingRows.length} workflow step(s)`);
       }
     } catch (err) {
       console.error("Processor loop error:", err);

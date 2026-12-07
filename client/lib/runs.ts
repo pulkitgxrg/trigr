@@ -25,6 +25,24 @@ export async function fetchRunsPage(workflowId: string): Promise<{ zap: Zap; run
   }
 }
 
+export async function deleteRun(workflowId: string, runId: string) {
+  try {
+    await axios.delete(`${SERVER_URL}${API.zaps}/${workflowId}/runs/${runId}`, request())
+    return null
+  } catch (err) {
+    return errorMessage(err, "Couldn't delete the run.")
+  }
+}
+
+export async function clearRuns(workflowId: string): Promise<{ deleted: number; active: number } | { error: string }> {
+  try {
+    const res = await axios.delete(`${SERVER_URL}${API.zaps}/${workflowId}/runs`, request())
+    return { deleted: res.data.deleted, active: res.data.active }
+  } catch (err) {
+    return { error: errorMessage(err, "Couldn't clear the run history.") }
+  }
+}
+
 export const isActive = (status: RunStatus) => status === "queued" || status === "running"
 
 const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" })

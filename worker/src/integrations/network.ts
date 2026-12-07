@@ -2,6 +2,7 @@ import dns from "node:dns";
 import http from "node:http";
 import https from "node:https";
 import net from "node:net";
+import { RetryableError, isRetryableStatus, parseRetryAfter } from "../retry";
 
 const TIMEOUT_MS = 10_000;
 const MAX_RESPONSE_BYTES = 1024 * 1024;
@@ -130,7 +131,7 @@ export function parseUrl(raw: string) {
   return url;
 }
 
-export type HttpResult = { status: number; body: string };
+export type HttpResult = { status: number; body: string; retryAfter?: string };
 
 export function request(url: URL, method: string, headers: Record<string, string>, body?: string): Promise<HttpResult> {
   return new Promise((resolve, reject) => {
@@ -147,12 +148,16 @@ export function request(url: URL, method: string, headers: Record<string, string
           if (size <= MAX_RESPONSE_BYTES) chunks.push(chunk);
         });
         res.on("end", () =>
-          resolve({ status: res.statusCode ?? 0, body: Buffer.concat(chunks).toString("utf8") }),
+          resolve({
+            status: res.statusCode ?? 0,
+            body: Buffer.concat(chunks).toString("utf8"),
+            retryAfter: res.headers["retry-after"],
+          }),
         );
         res.on("error", reject);
       },
     );
-    req.on("timeout", () => req.destroy(new Error(`Request timed out after ${TIMEOUT_MS / 1000}s`)));
+    req.on("timeout", () => req.destroy(new RetryableError(`Request timed out after ${TIMEOUT_MS / 1000}s`)));
     req.on("error", reject);
   
     if (body !== undefined) req.write(body);
@@ -160,9 +165,12 @@ export function request(url: URL, method: string, headers: Record<string, string
   });
 }
 
+export const httpError = (message: string, result: HttpResult) =>
+  isRetryableStatus(result.status) ? new RetryableError(message, parseRetryAfter(result.retryAfter)) : new Error(message);
+
 export function expectOk(service: string, result: HttpResult) {
   if (result.status < 200 || result.status >= 300) {
-    throw new Error(`${service} responded with ${result.status}: ${result.body.slice(0, 300)}`);
+    throw httpError(`${service} responded with ${result.status}: ${result.body.slice(0, 300)}`, result);
   }
 }
 

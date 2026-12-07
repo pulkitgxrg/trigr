@@ -1,18 +1,24 @@
 import Link from "next/link"
+import type { ComponentProps } from "react"
 import { ArrowLeft, Pencil, RotateCw } from "lucide-react"
 import { ROUTES } from "@/lib/constants"
 import { PillButton, PillLink } from "@/components/common/Pill"
+import ClearHistoryButton from "./ClearHistoryButton"
 
 export default function RunsHeader({
   workflowId,
   title,
   refreshing,
+  canClear,
   onRefresh,
+  onClear,
 }: {
   workflowId: string
   title: string
   refreshing: boolean
+  canClear: boolean
   onRefresh: () => void
+  onClear: ComponentProps<typeof ClearHistoryButton>["onClear"]
 }) {
   return (
     <>
@@ -32,6 +38,7 @@ export default function RunsHeader({
             <RotateCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin motion-reduce:animate-none" : ""}`} />
             Refresh
           </PillButton>
+          <ClearHistoryButton disabled={!canClear} onClear={onClear} />
           <PillLink href={ROUTES.editWorkflow(workflowId)}>
             <Pencil className="h-3.5 w-3.5" /> Edit workflow
           </PillLink>

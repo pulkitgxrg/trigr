@@ -1,4 +1,4 @@
-import { postJson, truncate, type HttpResult } from "./network";
+import { httpError, postJson, truncate, type HttpResult } from "./network";
 import { required } from "./context";
 import type { ActionHandler } from "./types";
 
@@ -8,12 +8,16 @@ const CHAT_ID = /^(-?\d{1,20}|@[A-Za-z][A-Za-z0-9_]{3,31})$/;
 
 function telegramError(result: HttpResult) {
   let description = "";
- 
+  let retryAfter = result.retryAfter;
+
   try {
-    description = String(JSON.parse(result.body)?.description ?? "");
+    const parsed = JSON.parse(result.body);
+    description = String(parsed?.description ?? "");
+    retryAfter ??= parsed?.parameters?.retry_after?.toString();
   } catch {}
-  
-  return new Error(`Telegram responded with ${result.status}${description ? `: ${description.slice(0, 300)}` : ""}`);
+
+  const message = `Telegram responded with ${result.status}${description ? `: ${description.slice(0, 300)}` : ""}`;
+  return httpError(message, { ...result, retryAfter });
 }
 
 export async function sendTelegramMessage(botToken: string, chatId: string, message: string) {

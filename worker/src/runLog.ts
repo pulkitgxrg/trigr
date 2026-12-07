@@ -31,8 +31,12 @@ export const logSteps = (workflowRunId: string, steps: StepEntry[]) =>
   safely("steps", () =>
     prisma.workflowRunStep.createMany({
       data: steps.map((step) => ({ ...step, workflowRunId, message: clip(step.message) })),
+      skipDuplicates: true,
     }),
   );
+
+export const findStep = (workflowRunId: string, stage: number) =>
+  prisma.workflowRunStep.findUnique({ where: { workflowRunId_stage: { workflowRunId, stage } } });
 
 export const skippedAfter = (actions: ActionRef[], stage: number, reason: string): StepEntry[] =>
   actions

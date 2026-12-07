@@ -72,7 +72,7 @@ model WorkflowRun {
   createdAt  DateTime           @default(now())
   finishedAt DateTime?
   workflow   Workflow           @relation(fields: [workflowId], references: [id])
-  outbox     WorkflowRunOutbox?
+  outbox     WorkflowRunOutbox[]
   steps      WorkflowRunStep[]
 
   @@index([workflowId, createdAt])
@@ -89,11 +89,17 @@ model WorkflowRunStep {
   createdAt     DateTime    @default(now())
   workflowRun   WorkflowRun @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
 
-  @@index([workflowRunId])
+  @@unique([workflowRunId, stage])
 }
 
 model WorkflowRunOutbox {
   id            String      @id @default(uuid())
-  workflowRunId String      @unique
+  workflowRunId String
+  stage         Int         @default(0)
+  attempt       Int         @default(1)
+  availableAt   DateTime    @default(now())
   workflowRun   WorkflowRun @relation(fields: [workflowRunId], references: [id])
+
+  @@index([workflowRunId])
+  @@index([availableAt])
 }

@@ -9,7 +9,17 @@ import StatusBadge from "./StatusBadge"
 import StepBars from "./StepBars"
 import { ERROR_TEXT } from "./runStatus"
 
-export default function RunRow({ run, zap, now }: { run: WorkflowRun; zap: Zap; now: number }) {
+export default function RunRow({
+  run,
+  zap,
+  now,
+  onDelete,
+}: {
+  run: WorkflowRun
+  zap: Zap
+  now: number
+  onDelete: (runId: string) => Promise<string | null>
+}) {
   const [open, setOpen] = useState(false)
   const rows = stepRows(run, zap)
   const duration = runDuration(run)
@@ -39,7 +49,7 @@ export default function RunRow({ run, zap, now }: { run: WorkflowRun; zap: Zap; 
         <StepBars rows={rows} />
         <ChevronDown className={`h-4 w-4 shrink-0 text-neutral-400 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
-      {open && <RunDetails run={run} rows={rows} />}
+      {open && <RunDetails run={run} rows={rows} onDelete={() => onDelete(run.id)} />}
     </li>
   )
 }

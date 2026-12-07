@@ -6,6 +6,7 @@ import { COLORS, ROUTES } from "@/lib/constants"
 import { logout } from "@/lib/auth"
 import { zapTitle } from "@/lib/zaps"
 import { useRuns } from "@/hooks/useRuns"
+import { isActive } from "@/lib/runs"
 import { useNow } from "@/hooks/useNow"
 import AppRail, { RailButton, RailLink } from "@/components/common/AppRail"
 import { ErrorState } from "@/components/dashboard/ListStates"
@@ -19,7 +20,7 @@ const CLOCK_MS = 30_000
 
 export default function WorkflowRunsPage() {
   const { id } = useParams<{ id: string }>()
-  const { zap, runs, loading, refreshing, error, reload } = useRuns(id)
+  const { zap, runs, loading, refreshing, error, reload, removeRun, clearHistory } = useRuns(id)
   const now = useNow(CLOCK_MS)
   const title = zap ? zapTitle(zap) : loading ? "Loading…" : "Workflow"
 
@@ -44,7 +45,14 @@ export default function WorkflowRunsPage() {
 
       <main className="min-w-0 flex-1 px-4 pb-16 pt-8 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-4xl">
-          <RunsHeader workflowId={id} title={title} refreshing={refreshing} onRefresh={reload} />
+          <RunsHeader
+            workflowId={id}
+            title={title}
+            refreshing={refreshing}
+            canClear={!loading && !error && runs.some((r) => !isActive(r.status))}
+            onRefresh={reload}
+            onClear={clearHistory}
+          />
           <section className="mt-6">
             {loading ? (
               <RunListSkeleton />
@@ -53,7 +61,7 @@ export default function WorkflowRunsPage() {
             ) : !zap || runs.length === 0 ? (
               <EmptyRuns />
             ) : (
-              <RunList runs={runs} zap={zap} now={now} />
+              <RunList runs={runs} zap={zap} now={now} onDelete={removeRun} />
             )}
           </section>
         </div>

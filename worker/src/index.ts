@@ -4,18 +4,21 @@ import prisma from "./utils/db";
 import { createKafka, ensureTopic } from "./kafka";
 import { TOPIC_NAME } from "./constants";
 import { ACTIONS, createActionContext } from "./integrations";
-import { errorText, logSteps, setRunStatus, skippedAfter } from "./runLog";
+import { errorText, findStep, logSteps, setRunStatus, skippedAfter } from "./runLog";
+import { MAX_ATTEMPTS, isRetryable, retryDelayMs, scheduleRetry } from "./retry";
 
 const NEXT_STEP_DELAY_MS = 500;
+const FINISHED = new Set(["success", "failed", "stopped"]);
 
-type StageMessage = { workflowRunId: string; stage: number };
+type StageMessage = { workflowRunId: string; stage: number; attempt: number };
 
 function readMessage(value: string | undefined): StageMessage | null {
   if (!value) return null;
   try {
     const parsed = JSON.parse(value);
     if (typeof parsed?.workflowRunId !== "string" || typeof parsed?.stage !== "number") return null;
-    return { workflowRunId: parsed.workflowRunId, stage: parsed.stage };
+    const attempt = Number.isInteger(parsed.attempt) && parsed.attempt > 0 ? parsed.attempt : 1;
+    return { workflowRunId: parsed.workflowRunId, stage: parsed.stage, attempt };
   } catch {
     return null;
   }
@@ -39,29 +42,50 @@ async function main() {
   await consumer.run({
     autoCommit: false,
     eachMessage: async ({ topic, partition, message }) => {
-      const commit = () => consumer.commitOffsets([{ topic, partition, offset: message.offset }]);
+      const commit = () => consumer.commitOffsets([{ topic, partition, offset: (BigInt(message.offset) + 1n).toString() }]);
 
       const job = readMessage(message.value?.toString());
       if (!job) {
         console.warn(`Skipping invalid message at offset ${message.offset}`);
         return commit();
       }
-      const { workflowRunId, stage } = job;
+      const { workflowRunId, stage, attempt } = job;
 
       const run = await loadRun(workflowRunId);
       const actions = [...(run?.workflow.actions ?? [])].sort((a, b) => a.sortingOrder - b.sortingOrder);
-      const action = actions.find((a) => a.sortingOrder === stage);
-      if (!run || !action) {
+      const index = actions.findIndex((a) => a.sortingOrder === stage);
+      if (!run || index === -1) {
         console.warn(`No action at stage ${stage} for run ${workflowRunId}`);
         return commit();
       }
+      if (FINISHED.has(run.status)) {
+        console.log(`Run ${workflowRunId} already ${run.status}, skipping stage ${stage}`);
+        return commit();
+      }
 
+      const action = actions[index];
       const name = action.type.name;
-      const isLast = stage >= actions[actions.length - 1].sortingOrder;
-      const startedAt = Date.now();
-      console.log(`Run ${workflowRunId} stage ${stage}: ${name}`);
+      const next = actions[index + 1];
 
-      if (stage === 0) await setRunStatus(workflowRunId, "running");
+      const advance = async () => {
+        if (!next) return setRunStatus(workflowRunId, "success");
+        await new Promise((resolve) => setTimeout(resolve, NEXT_STEP_DELAY_MS));
+        await producer.send({
+          topic,
+          messages: [{ value: JSON.stringify({ workflowRunId, stage: next.sortingOrder, attempt: 1 }) }],
+        });
+      };
+
+      const logged = await findStep(workflowRunId, stage);
+      if (logged) {
+        console.log(`Run ${workflowRunId} stage ${stage} already ${logged.status}, not running it again`);
+        if (logged.status === "success") await advance();
+        return commit();
+      }
+
+      const startedAt = Date.now();
+      console.log(`Run ${workflowRunId} stage ${stage}: ${name}${attempt > 1 ? ` (attempt ${attempt})` : ""}`);
+      if (stage === actions[0].sortingOrder && attempt === 1) await setRunStatus(workflowRunId, "running");
 
       try {
         const handler = ACTIONS[name];
@@ -70,36 +94,38 @@ async function main() {
         const ctx = createActionContext(action.metadata, run.metadata, String(run.workflow.userId));
         const { summary, stop } = await handler(ctx);
         const durationMs = Date.now() - startedAt;
-        console.log(`  ${stop ? "stopped" : "done"}: ${summary}`);
+        const message = attempt > 1 ? `${summary} (on attempt ${attempt})` : summary;
+        console.log(`  ${stop ? "stopped" : "done"}: ${message}`);
 
         if (stop) {
           await logSteps(workflowRunId, [
-            { stage, actionName: name, status: "stopped", message: summary, durationMs },
+            { stage, actionName: name, status: "stopped", message, durationMs },
             ...skippedAfter(actions, stage, "Skipped because the filter didn't match"),
           ]);
           await setRunStatus(workflowRunId, "stopped");
           return commit();
         }
 
-        await logSteps(workflowRunId, [{ stage, actionName: name, status: "success", message: summary, durationMs }]);
+        await logSteps(workflowRunId, [{ stage, actionName: name, status: "success", message, durationMs }]);
       } catch (err) {
-        console.error(`  failed: ${errorText(err)}`);
+        if (isRetryable(err) && attempt < MAX_ATTEMPTS) {
+          const delayMs = retryDelayMs(attempt, err);
+          console.warn(`  attempt ${attempt} failed, retrying in ${Math.round(delayMs / 1000)}s: ${errorText(err)}`);
+          await scheduleRetry(workflowRunId, stage, attempt + 1, delayMs);
+          return commit();
+        }
+
+        const reason = attempt > 1 ? `Failed after ${attempt} attempts: ${errorText(err)}` : errorText(err);
+        console.error(`  failed: ${reason}`);
         await logSteps(workflowRunId, [
-          { stage, actionName: name, status: "failed", message: errorText(err), durationMs: Date.now() - startedAt },
+          { stage, actionName: name, status: "failed", message: reason, durationMs: Date.now() - startedAt },
           ...skippedAfter(actions, stage, "Skipped because an earlier step failed"),
         ]);
         await setRunStatus(workflowRunId, "failed");
         return commit();
       }
 
-      if (isLast) {
-        await setRunStatus(workflowRunId, "success");
-      } else {
-        await new Promise((resolve) => setTimeout(resolve, NEXT_STEP_DELAY_MS));
-        const next = actions[actions.findIndex((a) => a.sortingOrder === stage) + 1].sortingOrder;
-        await producer.send({ topic, messages: [{ value: JSON.stringify({ workflowRunId, stage: next }) }] });
-      }
-
+      await advance();
       await commit();
     },
   });

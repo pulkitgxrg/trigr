@@ -336,3 +336,79 @@ export const getZapRunsHandler: RequestHandler = async (req, res) => {
     return;
   }
 };
+
+const ACTIVE_RUN_STATUSES = ["queued", "running"];
+
+const ownsWorkflow = (zapId: string, userId: number) =>
+  prisma.workflow.findFirst({ where: { id: zapId, userId }, select: { id: true } });
+
+async function deleteFinishedRuns(where: { workflowId: string; id?: string }) {
+  const finished = { ...where, status: { notIn: ACTIVE_RUN_STATUSES } };
+  const [, deleted] = await prisma.$transaction([
+    prisma.workflowRunOutbox.deleteMany({ where: { workflowRun: finished } }),
+    prisma.workflowRun.deleteMany({ where: finished }),
+  ]);
+  return deleted.count;
+}
+
+export const deleteZapRunsHandler: RequestHandler = async (req, res) => {
+  // @ts-ignore
+  const userId = req.id;
+  if (!userId) {
+    res.status(401).json({ error: "Invalid user ID" });
+    return;
+  }
+
+  const { zapId } = req.params as { zapId: string };
+
+  try {
+    if (!(await ownsWorkflow(zapId, userId))) {
+      res.status(404).json({ error: "Workflow not found" });
+      return;
+    }
+
+    const deleted = await deleteFinishedRuns({ workflowId: zapId });
+    const active = await prisma.workflowRun.count({ where: { workflowId: zapId, status: { in: ACTIVE_RUN_STATUSES } } });
+    res.status(200).json({ deleted, active });
+    return;
+  } catch (error: any) {
+    console.error("Error clearing runs:", error);
+    res.status(500).json({ error: "Could not clear the run history" });
+    return;
+  }
+};
+
+export const deleteZapRunHandler: RequestHandler = async (req, res) => {
+  // @ts-ignore
+  const userId = req.id;
+  if (!userId) {
+    res.status(401).json({ error: "Invalid user ID" });
+    return;
+  }
+
+  const { zapId, runId } = req.params as { zapId: string; runId: string };
+
+  try {
+    if (!(await ownsWorkflow(zapId, userId))) {
+      res.status(404).json({ error: "Workflow not found" });
+      return;
+    }
+
+    if ((await deleteFinishedRuns({ workflowId: zapId, id: runId })) > 0) {
+      res.status(200).json({ deleted: 1 });
+      return;
+    }
+
+    const run = await prisma.workflowRun.findFirst({ where: { id: runId, workflowId: zapId }, select: { status: true } });
+    if (run) {
+      res.status(409).json({ error: "This run is still in progress. Delete it once it finishes." });
+      return;
+    }
+    res.status(404).json({ error: "Run not found" });
+    return;
+  } catch (error: any) {
+    console.error("Error deleting run:", error);
+    res.status(500).json({ error: "Could not delete the run" });
+    return;
+  }
+};

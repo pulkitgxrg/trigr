@@ -10,6 +10,8 @@ const SECRET_KEYS = new Set([
   "teamsWebhookUrl",
   "googleChatWebhookUrl",
   "telegramBotToken",
+  "ntfyTopic",
+  "ntfyToken",
 ]);
 
 const encoder = new TextEncoder();

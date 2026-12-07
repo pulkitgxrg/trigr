@@ -37,6 +37,7 @@ export const SUPPORTED: Record<Kind, CatalogItem[]> = {
       image: `${ICONS}brand-telegram.svg`,
       description: "Message through a Telegram bot",
     },
+    { id: "ntfy-message", name: "NtfyMessage", image: `${ICONS}bell.svg`, description: "Push a notification with ntfy" },
   ],
   trigger: [{ id: "webhook", name: "Webhook", image: `${ICONS}webhook.svg`, description: "Catch a webhook request" }],
 };

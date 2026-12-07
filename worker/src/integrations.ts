@@ -3,6 +3,7 @@ import { emailAction } from "./integrations/email";
 import { filterAction } from "./integrations/filter";
 import { googleChatAction } from "./integrations/googleChat";
 import { httpRequestAction } from "./integrations/httpRequest";
+import { ntfyAction } from "./integrations/ntfy";
 import { slackAction } from "./integrations/slack";
 import { teamsAction } from "./integrations/teams";
 import { telegramAction } from "./integrations/telegram";
@@ -14,6 +15,7 @@ export { evaluateFilter, FILTER_OPERATORS } from "./integrations/filter";
 export { sendGoogleChatMessage } from "./integrations/googleChat";
 export { HTTP_METHODS, parseHeaders, sendHttpRequest } from "./integrations/httpRequest";
 export { isBlockedAddress } from "./integrations/network";
+export { NTFY_PRIORITIES, sendNtfyMessage } from "./integrations/ntfy";
 export { sendSlackMessage } from "./integrations/slack";
 export { sendTeamsMessage } from "./integrations/teams";
 export { sendTelegramMessage } from "./integrations/telegram";
@@ -28,5 +30,6 @@ export const ACTIONS: Record<string, ActionHandler> = {
   TeamsMessage: teamsAction,
   GoogleChatMessage: googleChatAction,
   TelegramMessage: telegramAction,
+  NtfyMessage: ntfyAction,
   Filter: filterAction,
 };

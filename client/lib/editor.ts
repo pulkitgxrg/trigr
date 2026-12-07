@@ -138,6 +138,48 @@ export const ACTION_FIELDS: Record<string, StepField[]> = {
       hint: "Use {field} to insert data from the webhook. Up to 4,096 characters.",
     },
   ],
+  NtfyMessage: [
+    {
+      key: "ntfyTopic",
+      label: "Topic",
+      type: "password",
+      placeholder: "trigr-orders-x7k2q9",
+      hint: "Anyone who knows the topic can read it, so pick something hard to guess. Letters, digits, - and _. Stored encrypted.",
+      secret: true,
+      monospace: true,
+    },
+    { key: "title", label: "Title", type: "text", placeholder: "Order {order.id}", hint: "Optional." },
+    {
+      key: "message",
+      label: "Message",
+      type: "textarea",
+      placeholder: "New order from {user.email}",
+      hint: "Use {field} to insert data from the webhook.",
+    },
+    {
+      key: "priority",
+      label: "Priority",
+      type: "select",
+      placeholder: "",
+      options: ["default", "min", "low", "high", "urgent"],
+    },
+    {
+      key: "ntfyServer",
+      label: "Server",
+      type: "url",
+      placeholder: "https://ntfy.sh",
+      hint: "Optional. Leave blank for ntfy.sh, or enter your self-hosted server.",
+    },
+    {
+      key: "ntfyToken",
+      label: "Access token",
+      type: "password",
+      placeholder: "tk_...",
+      hint: "Optional. Only needed for protected topics. Stored encrypted.",
+      secret: true,
+      monospace: true,
+    },
+  ],
   TelegramMessage: [
     {
       key: "telegramBotToken",
@@ -208,6 +250,7 @@ const DESCRIPTIONS: Record<string, string> = {
   TeamsMessage: "Post a message to a Teams channel",
   GoogleChatMessage: "Post a message to a Google Chat space",
   TelegramMessage: "Send a message through your Telegram bot",
+  NtfyMessage: "Push a notification to your phone with ntfy",
   Webhook: "Catch a webhook request",
 }
 

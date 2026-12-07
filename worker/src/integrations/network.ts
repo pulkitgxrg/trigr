@@ -168,6 +168,11 @@ export function expectOk(service: string, result: HttpResult) {
 
 export const truncate = (text: string, limit: number) => (text.length > limit ? `${text.slice(0, limit - 1)}…` : text);
 
-export function postJson(url: URL, payload: unknown, contentType = "application/json") {
-  return request(url, "POST", { "Content-Type": contentType }, JSON.stringify(payload));
+export function postJson(
+  url: URL,
+  payload: unknown,
+  contentType = "application/json",
+  headers: Record<string, string> = {},
+) {
+  return request(url, "POST", { ...headers, "Content-Type": contentType }, JSON.stringify(payload));
 }

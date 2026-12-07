@@ -4,6 +4,7 @@ const DISPLAY_NAMES: Record<string, string> = {
   HttpRequest: "HTTP Request",
   TeamsMessage: "Teams Message",
   GoogleChatMessage: "Google Chat Message",
+  NtfyMessage: "ntfy Notification",
 }
 
 export const prettyName = (name = "") => DISPLAY_NAMES[name] ?? name.replace(/([a-z])([A-Z])/g, "$1 $2")

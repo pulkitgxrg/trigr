@@ -2,7 +2,6 @@ import Link from "next/link"
 import { ArrowRight, Plus } from "lucide-react"
 import { IconBrandGithub } from "@tabler/icons-react"
 import { GITHUB_URL, ROUTES } from "@/lib/constants"
-import { STACK } from "@/lib/content"
 import { textLinkClass } from "@/components/auth/styles"
 import HeroEmailForm from "./HeroEmailForm"
 import HeroHeading from "./HeroHeading"
@@ -23,17 +22,6 @@ function SignedInActions() {
       >
         <Plus className="h-4 w-4" /> New workflow
       </Link>
-    </div>
-  )
-}
-
-function StackStrip() {
-  return (
-    <div className="mx-auto mt-14 flex max-w-4xl flex-wrap items-center justify-center gap-x-10 gap-y-4 text-neutral-400">
-      <span className="text-[13px]">Runs on</span>
-      {STACK.map((t) => (
-        <span key={t} className="text-[17px] font-semibold tracking-tight text-neutral-500">{t}</span>
-      ))}
     </div>
   )
 }
@@ -72,7 +60,6 @@ export default function Hero({ signedIn }: { signedIn: boolean }) {
         )}
       </div>
       <HeroVisual />
-      <StackStrip />
     </section>
   )
 }

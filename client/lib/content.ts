@@ -16,8 +16,6 @@ export const NAV_LINKS = [
   { href: "#integrations", label: "Integrations" },
 ] as const
 
-export const STACK = ["Next.js", "Express", "PostgreSQL", "Prisma", "Kafka", "Cloudflare Workers"] as const
-
 export const HUB_INPUTS = [
   { y: 70, title: "Webhook received", sub: "POST /hooks/catch", active: true },
   { y: 180, title: "Payload stored", sub: "Run + outbox row", active: false },

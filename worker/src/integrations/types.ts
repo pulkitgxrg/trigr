@@ -6,6 +6,6 @@ export type ActionContext = {
   secret: (key: string) => Promise<string>;
 };
 
-export type ActionResult = { summary: string; stop?: boolean };
+export type ActionResult = { summary: string; stop?: boolean; output?: string };
 
 export type ActionHandler = (ctx: ActionContext) => Promise<ActionResult>;

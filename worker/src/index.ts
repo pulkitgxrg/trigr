@@ -4,10 +4,11 @@ import prisma from "./utils/db";
 import { createKafka, ensureTopic } from "./kafka";
 import { TOPIC_NAME } from "./constants";
 import { ACTIONS, createActionContext } from "./integrations";
-import { errorText, findStep, logSteps, setRunStatus, skippedAfter } from "./runLog";
+import { errorText, findStep, logSteps, setRunStatus, skippedAfter, withStepOutputs } from "./runLog";
 import { MAX_ATTEMPTS, isRetryable, retryDelayMs, scheduleRetry } from "./retry";
 
 const NEXT_STEP_DELAY_MS = 500;
+const HEARTBEAT_MS = 5_000;
 const FINISHED = new Set(["success", "failed", "stopped"]);
 
 type StageMessage = { workflowRunId: string; stage: number; attempt: number };
@@ -41,7 +42,7 @@ async function main() {
 
   await consumer.run({
     autoCommit: false,
-    eachMessage: async ({ topic, partition, message }) => {
+    eachMessage: async ({ topic, partition, message, heartbeat }) => {
       const commit = () => consumer.commitOffsets([{ topic, partition, offset: (BigInt(message.offset) + 1n).toString() }]);
 
       const job = readMessage(message.value?.toString());
@@ -87,12 +88,14 @@ async function main() {
       console.log(`Run ${workflowRunId} stage ${stage}: ${name}${attempt > 1 ? ` (attempt ${attempt})` : ""}`);
       if (stage === actions[0].sortingOrder && attempt === 1) await setRunStatus(workflowRunId, "running");
 
+      const beat = setInterval(() => heartbeat().catch(() => undefined), HEARTBEAT_MS);
       try {
         const handler = ACTIONS[name];
         if (!handler) throw new Error(`${name} isn't supported by this worker yet`);
 
-        const ctx = createActionContext(action.metadata, run.metadata, String(run.workflow.userId));
-        const { summary, stop } = await handler(ctx);
+        const data = await withStepOutputs(workflowRunId, run.metadata);
+        const ctx = createActionContext(action.metadata, data, String(run.workflow.userId));
+        const { summary, stop, output } = await handler(ctx);
         const durationMs = Date.now() - startedAt;
         const message = attempt > 1 ? `${summary} (on attempt ${attempt})` : summary;
         console.log(`  ${stop ? "stopped" : "done"}: ${message}`);
@@ -106,7 +109,7 @@ async function main() {
           return commit();
         }
 
-        await logSteps(workflowRunId, [{ stage, actionName: name, status: "success", message, durationMs }]);
+        await logSteps(workflowRunId, [{ stage, actionName: name, status: "success", message, durationMs, output }]);
       } catch (err) {
         if (isRetryable(err) && attempt < MAX_ATTEMPTS) {
           const delayMs = retryDelayMs(attempt, err);
@@ -123,6 +126,8 @@ async function main() {
         ]);
         await setRunStatus(workflowRunId, "failed");
         return commit();
+      } finally {
+        clearInterval(beat);
       }
 
       await advance();

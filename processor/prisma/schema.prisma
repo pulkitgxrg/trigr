@@ -87,6 +87,7 @@ model WorkflowRunStep {
   status        String
   message       String?
   durationMs    Int         @default(0)
+  output        Json?
   createdAt     DateTime    @default(now())
   workflowRun   WorkflowRun @relation(fields: [workflowRunId], references: [id], onDelete: Cascade)
 

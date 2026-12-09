@@ -71,6 +71,8 @@ export default function StepInspector({
   onRemove: () => void
 }) {
   const fields = ACTION_FIELDS[step.app.name]
+  const stepNumber = stepLabel.match(/^Step (\d+)$/)?.[1]
+  const outputRef = stepNumber ? `{step${stepNumber}.output}` : null
 
   return (
     <div className="flex h-full flex-col">
@@ -98,7 +100,17 @@ export default function StepInspector({
 
       <div className="mt-5 flex-1 space-y-4 overflow-y-auto px-2">
         {fields ? (
-          fields.map((f) => <FieldInput key={f.key} step={step} field={f} onChange={onChange} />)
+          <>
+            {fields.map((f) => (
+              <FieldInput key={f.key} step={step} field={f} onChange={onChange} />
+            ))}
+            {step.app.name === "AiStep" && outputRef && (
+              <p className="rounded-xl bg-white/70 px-3 py-2.5 text-[12px] leading-snug text-neutral-600">
+                Later steps can use this answer as{" "}
+                <code className="rounded bg-neutral-100 px-1 py-0.5 font-mono text-[11.5px] text-neutral-900">{outputRef}</code>
+              </p>
+            )}
+          </>
         ) : (
           <p className="text-[12.5px] leading-relaxed text-neutral-500">
             {step.type === "trigger"

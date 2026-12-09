@@ -12,6 +12,7 @@ const SECRET_KEYS = new Set([
   "telegramBotToken",
   "ntfyTopic",
   "ntfyToken",
+  "aiApiKey",
 ]);
 
 const encoder = new TextEncoder();

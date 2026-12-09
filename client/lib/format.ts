@@ -1,6 +1,7 @@
 import { TINTS } from "./constants"
 
 const DISPLAY_NAMES: Record<string, string> = {
+  AiStep: "AI Step",
   HttpRequest: "HTTP Request",
   TeamsMessage: "Teams Message",
   GoogleChatMessage: "Google Chat Message",

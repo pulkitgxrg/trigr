@@ -133,13 +133,19 @@ export function parseUrl(raw: string) {
 
 export type HttpResult = { status: number; body: string; retryAfter?: string };
 
-export function request(url: URL, method: string, headers: Record<string, string>, body?: string): Promise<HttpResult> {
+export function request(
+  url: URL,
+  method: string,
+  headers: Record<string, string>,
+  body?: string,
+  timeoutMs = TIMEOUT_MS,
+): Promise<HttpResult> {
   return new Promise((resolve, reject) => {
     const client = url.protocol === "https:" ? https : http;
     const finalHeaders = body !== undefined ? { ...headers, "Content-Length": String(Buffer.byteLength(body)) } : headers;
     const req = client.request(
       url,
-      { method, headers: finalHeaders, lookup: safeLookup, timeout: TIMEOUT_MS },
+      { method, headers: finalHeaders, lookup: safeLookup, timeout: timeoutMs },
       (res) => {
         const chunks: Buffer[] = [];
         let size = 0;
@@ -157,7 +163,7 @@ export function request(url: URL, method: string, headers: Record<string, string
         res.on("error", reject);
       },
     );
-    req.on("timeout", () => req.destroy(new RetryableError(`Request timed out after ${TIMEOUT_MS / 1000}s`)));
+    req.on("timeout", () => req.destroy(new RetryableError(`Request timed out after ${timeoutMs / 1000}s`)));
     req.on("error", reject);
   
     if (body !== undefined) req.write(body);
@@ -181,6 +187,7 @@ export function postJson(
   payload: unknown,
   contentType = "application/json",
   headers: Record<string, string> = {},
+  timeoutMs?: number,
 ) {
-  return request(url, "POST", { ...headers, "Content-Type": contentType }, JSON.stringify(payload));
+  return request(url, "POST", { ...headers, "Content-Type": contentType }, JSON.stringify(payload), timeoutMs);
 }

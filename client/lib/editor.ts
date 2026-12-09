@@ -11,6 +11,46 @@ const CONNECTOR_GAP = 14
 const MIN_CURVE = 40
 
 export const ACTION_FIELDS: Record<string, StepField[]> = {
+  AiStep: [
+    {
+      key: "provider",
+      label: "Provider",
+      type: "select",
+      placeholder: "",
+      options: ["Anthropic", "OpenAI", "Gemini", "Groq"],
+    },
+    {
+      key: "model",
+      label: "Model",
+      type: "text",
+      placeholder: "claude-opus-5-5",
+      hint: "The model ID from your provider's docs, like claude-opus-5-5, gpt-4.1, gemini-3.6-flash or openai/gpt-oss-120b.",
+      monospace: true,
+    },
+    {
+      key: "aiApiKey",
+      label: "API key",
+      type: "password",
+      placeholder: "Your provider API key",
+      hint: "Billed to your own account with that provider. Stored encrypted.",
+      secret: true,
+      monospace: true,
+    },
+    {
+      key: "prompt",
+      label: "Prompt",
+      type: "textarea",
+      placeholder: "Summarize this email in two sentences: {email.body}",
+      hint: "Use {field} for webhook data, or {step2.output} for an earlier step's answer.",
+    },
+    {
+      key: "instructions",
+      label: "Instructions",
+      type: "textarea",
+      placeholder: "Reply with only the summary.",
+      hint: "Optional. Sent as the system prompt. Ask for JSON to read fields later, like {step3.output.category}.",
+    },
+  ],
   SendEmail: [
     { key: "email", label: "Recipient", type: "email", placeholder: "name@company.com" },
     { key: "body", label: "Body", type: "textarea", placeholder: "Write the email body..." },
@@ -242,6 +282,7 @@ export const ACTION_FIELDS: Record<string, StepField[]> = {
 }
 
 const DESCRIPTIONS: Record<string, string> = {
+  AiStep: "Summarize, classify, translate or extract with an AI model",
   SendEmail: "Send an email",
   DiscordMessage: "Post a message to a Discord channel",
   SlackMessage: "Post a message to a Slack channel",

@@ -1,3 +1,4 @@
+import { aiAction } from "./integrations/ai";
 import { discordAction } from "./integrations/discord";
 import { emailAction } from "./integrations/email";
 import { filterAction } from "./integrations/filter";
@@ -9,6 +10,7 @@ import { teamsAction } from "./integrations/teams";
 import { telegramAction } from "./integrations/telegram";
 import type { ActionHandler } from "./integrations/types";
 
+export { AI_PROVIDERS, askAi } from "./integrations/ai";
 export { sendDiscordMessage } from "./integrations/discord";
 export { sendEmail, type SmtpCredentials } from "./integrations/email";
 export { evaluateFilter, FILTER_OPERATORS } from "./integrations/filter";
@@ -32,4 +34,5 @@ export const ACTIONS: Record<string, ActionHandler> = {
   TelegramMessage: telegramAction,
   NtfyMessage: ntfyAction,
   Filter: filterAction,
+  AiStep: aiAction,
 };

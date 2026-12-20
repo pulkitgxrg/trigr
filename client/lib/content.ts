@@ -2,9 +2,9 @@ import {
   IconBrandDiscord,
   IconBrandGoogle,
   IconBrandSlack,
-  IconBrandTeams,
   IconBrandTelegram,
   IconMail,
+  IconSparkles,
   IconWebhook,
   IconWorldWww,
 } from "@tabler/icons-react"
@@ -59,7 +59,7 @@ export const INTEGRATIONS = [
   { icon: IconBrandDiscord, name: "Discord", role: "Action", body: "Post a message to a channel through its webhook URL.", bg: TINT.lavender.bg },
   { icon: IconBrandSlack, name: "Slack", role: "Action", body: "Post to a channel with an incoming webhook.", bg: TINT.mint.bg },
   { icon: IconWorldWww, name: "HTTP request", role: "Action", body: "Call any public API with your own method, headers and body.", bg: TINT.peach.bg },
-  { icon: IconBrandTeams, name: "Microsoft Teams", role: "Action", body: "Post to a channel through a Teams Workflows webhook.", bg: TINT.lavender.bg },
+  { icon: IconSparkles, name: "AI SDK", role: "Action", body: "Summarize, classify or extract with Anthropic, OpenAI, Gemini or Groq models.", bg: TINT.lavender.bg },
   { icon: IconBrandGoogle, name: "Google Chat", role: "Action", body: "Post to a space through its incoming webhook.", bg: TINT.mint.bg },
   { icon: IconBrandTelegram, name: "Telegram", role: "Action", body: "Send a message to a chat or channel through your bot.", bg: TINT.sky.bg },
 ] as const

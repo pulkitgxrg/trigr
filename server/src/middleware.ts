@@ -1,6 +1,6 @@
 import { RequestHandler } from "express";
 import jwt, { JwtPayload } from "jsonwebtoken";
-import { JWT_SECRET } from "./config";
+import { getJwtSecret } from "./config";
 
 export const authMiddleware: RequestHandler = (req, res, next) => {
     const publicRoutes = ['/api/user/signup', '/api/user/login', '/api/trigger/available', '/api/actions/available'];
@@ -17,7 +17,7 @@ export const authMiddleware: RequestHandler = (req, res, next) => {
     }
 
     try {
-        const decoded = jwt.verify(token, JWT_SECRET || "MySecret") as JwtPayload;
+        const decoded = jwt.verify(token, getJwtSecret()) as JwtPayload;
 
         // @ts-ignore
         req.id = decoded.userId;

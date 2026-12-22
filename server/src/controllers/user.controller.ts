@@ -3,7 +3,7 @@ import prisma from "../db";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { signupSchema, loginSchema, AuthenticatedRequest } from "../types";
-import { JWT_SECRET } from "../config";
+import { getJwtSecret } from "../config";
 
 export const signupHandler: RequestHandler = async (req, res) => {
   try {
@@ -38,7 +38,7 @@ export const signupHandler: RequestHandler = async (req, res) => {
       },
     });
 
-    const token = jwt.sign({ userId: user.id }, JWT_SECRET, {
+    const token = jwt.sign({ userId: user.id }, getJwtSecret(), {
       expiresIn: "7d",
     });
 
@@ -97,7 +97,7 @@ export const loginHandler: RequestHandler = async (req, res) => {
       return;
     }
 
-    const token = jwt.sign({ userId: user.id }, JWT_SECRET, {
+    const token = jwt.sign({ userId: user.id }, getJwtSecret(), {
       expiresIn: "7d",
     });
 
@@ -121,12 +121,20 @@ export const loginHandler: RequestHandler = async (req, res) => {
 
 export const getUserInfo: RequestHandler = async (req, res) => {
   const id = (req as any).id;
+  if (!id) {
+    res.status(401).json({ message: "Unauthorized" });
+    return;
+  }
+
   try {
-    const user = await prisma.user.findFirst({
-      where: {
-        id,
-      },
+    const user = await prisma.user.findUnique({
+      where: { id },
+      select: { id: true, name: true, email: true },
     });
+    if (!user) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    }
     res.json({ user });
     return;
   } catch (error) {

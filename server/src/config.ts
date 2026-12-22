@@ -1,1 +1,5 @@
-export const JWT_SECRET = process.env.JWT_SECRET || "my_jwt_secret"
+export function getJwtSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error("JWT_SECRET is not set");
+  return secret;
+}

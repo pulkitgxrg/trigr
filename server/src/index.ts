@@ -6,6 +6,7 @@ import triggerRouter from "./router/trigger";
 import actionRouter from "./router/action";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import { getJwtSecret } from "./config";
 import { createPrismaClient, runWithPrisma } from "./db";
 
 const app = express();
@@ -21,6 +22,11 @@ app.use(cors({
   credentials: true,
 }));
 app.use(cookieParser());
+
+app.use((req, res, next) => {
+  getJwtSecret();
+  next();
+});
 
 app.use((req, res, next) => {
   const client = createPrismaClient();

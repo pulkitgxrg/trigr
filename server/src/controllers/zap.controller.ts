@@ -34,7 +34,7 @@ export const createZapHandler: RequestHandler = async (req, res) => {
     }
 
     // Validate that all actions exist
-    const actionIds = parsedData.data.actions.map(action => action.availableActionId);
+    const actionIds = [...new Set(parsedData.data.actions.map((action) => action.availableActionId))];
     const existingActions = await prisma.availableAction.findMany({
       where: { id: { in: actionIds } },
     });
@@ -55,6 +55,7 @@ export const createZapHandler: RequestHandler = async (req, res) => {
     const zapId = await prisma.$transaction(async (tx) => {
       const zap = await tx.workflow.create({
         data: {
+          name: parsedData.data.name || null,
           userId: userId,
           triggerId: "",
           actions: {
@@ -234,6 +235,7 @@ export const updateZapHandler: RequestHandler = async (req, res) => {
       await tx.workflow.update({
         where: { id: zapId },
         data: {
+          name: parsedData.data.name === undefined ? undefined : parsedData.data.name || null,
           triggerId: triggerInstance.id,
           actions: {
             create: parsedData.data.actions.map((x, index) => ({

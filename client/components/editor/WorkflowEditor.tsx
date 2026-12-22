@@ -31,7 +31,7 @@ export default function WorkflowEditor({ workflowId }: { workflowId?: string }) 
   const { setSelectedId, removeStep, replaceAll } = wf
   const editing = !!workflowId
 
-  const [name, setName] = useState("Untitled workflow")
+  const [name, setName] = useState("")
   const [query, setQuery] = useState("")
   const [openGroups, setOpenGroups] = useState<OpenGroups>({ trigger: true, action: true })
   const [zoom, setZoom] = useState(1)

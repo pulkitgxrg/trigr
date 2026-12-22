@@ -32,7 +32,7 @@ export interface StepField {
 
 export interface Zap {
   id: string
-  name?: string
+  name?: string | null
   userId: number
   trigger?: { id: string; metadata?: Record<string, string>; type?: AvailableApp } | null
   actions: { id: string; sortingOrder?: number; metadata?: Record<string, string>; type?: AvailableApp }[]

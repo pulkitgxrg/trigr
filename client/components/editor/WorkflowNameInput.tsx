@@ -16,7 +16,9 @@ export default function WorkflowNameInput({ value, onChange }: { value: string; 
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-label="Workflow name"
-        className="pointer-events-auto h-10 w-full max-w-[260px] rounded-full border border-black/5 bg-white/90 px-4 text-[14px] font-medium text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none backdrop-blur transition-shadow focus:ring-2 focus:ring-neutral-900/10"
+        placeholder="Untitled workflow"
+        maxLength={100}
+        className="pointer-events-auto h-10 w-full max-w-[260px] rounded-full border border-black/5 bg-white/90 px-4 text-[14px] font-medium text-neutral-900 placeholder:text-neutral-400 shadow-[0_1px_2px_rgba(0,0,0,0.04)] outline-none backdrop-blur transition-shadow focus:ring-2 focus:ring-neutral-900/10"
       />
     </div>
   )

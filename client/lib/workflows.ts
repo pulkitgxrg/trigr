@@ -2,7 +2,6 @@ import axios from "axios";
 import { API, SERVER_URL } from "./constants";
 import { authHeaders } from "./auth";
 import { autoPosition } from "./editor";
-import { zapTitle } from "./zaps";
 import type { WorkflowStep, Zap } from "./types";
 
 const errorMessage = (err: unknown, fallback: string) => {
@@ -87,7 +86,7 @@ export async function loadWorkflow(
         metadata: a.metadata ?? {},
       });
     });
-    return { name: zapTitle(zap), steps, error: null };
+    return { name: zap.name ?? "", steps, error: null };
   } catch (err) {
     const status = (err as { response?: { status?: number } }).response?.status;
     if (status === 401)

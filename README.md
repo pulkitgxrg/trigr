@@ -2,9 +2,10 @@
 
 ![LICENSE](https://img.shields.io/badge/LICENSE-MIT-blue)
 
-![trigr](https://socialify.git.ci/pulkitgxrg/trigr/image?language=1&name=1&owner=1&theme=Dark)
 
 A workflow automation platform that turns webhooks into emails, Slack and Discord messages, and HTTP requests.
+
+[![Trigr demo video](./assets/hook.gif)](./assets/hook.mp4)
 
 ## Features
 - Webhooks: Trigger events and actions programmatically.
